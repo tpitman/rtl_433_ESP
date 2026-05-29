@@ -488,7 +488,7 @@ void loop() {
   if (battery_timeout++ % 10000 == 0) {
     _milliVolts = readMilliVolts(A2);
 
-    if (_milliVolts > 4000)
+    if (_milliVolts > 4100)
       lastActivityTimestamp = millis();
 
     Serial.print(_milliVolts);
