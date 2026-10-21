@@ -6,6 +6,7 @@ Reads build/net.net (exported from the schematic), creates build/TPMS_Board.kica
 """
 import os, re, sys
 import pcbnew
+import constraints as K
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "..", "build")
@@ -462,9 +463,10 @@ def plan_pad_vias(board, clr=0.25, skip_within=0.0, only=None):
             if only and f.GetReference() not in only:
                 continue
             px, py = p.GetPosition().x / MM, p.GetPosition().y / MM
-            if skip_within and any(math.hypot(vx - px, vy - py) < skip_within for vx, vy in have):
-                continue
             bb = p.GetBoundingBox()
+            is_ep = bool(skip_within) and bb.GetWidth() / MM >= 1.5 and bb.GetHeight() / MM >= 1.5
+            if skip_within and not is_ep and any(math.hypot(vx - px, vy - py) < skip_within for vx, vy in have):
+                continue
             hw = max(bb.GetWidth(), bb.GetHeight()) / MM / 2
             done = False
             out_dirs = []   # GND tracks already leaving this pad; a new stub at a sharp angle to them makes a copper sliver
@@ -476,9 +478,10 @@ def plan_pad_vias(board, clr=0.25, skip_within=0.0, only=None):
                         n = math.hypot(cx - ax, cy - ay)
                         if math.hypot(ax - px, ay - py) < 0.1 and n > 0:
                             out_dirs.append(((cx - ax) / n, (cy - ay) / n))
-            if skip_within and bb.GetWidth() / MM >= 2.2 and bb.GetHeight() / MM >= 2.2:   # routed board: exposed pad gets thermal vias inside it first
+            if is_ep:   # routed board: exposed pad gets thermal vias inside it first, spaced to fit the pad
                 n0 = len(plan)
-                for ox, oy in ((-.7, -.7), (.7, -.7), (-.7, .7), (.7, .7)):
+                o = min(0.7, min(bb.GetWidth(), bb.GetHeight()) / MM / 2 - 0.4)
+                for ox, oy in ((-o, -o), (o, -o), (-o, o), (o, o)):
                     if clear(px + ox, py + oy, px + ox, py + oy, 0.42):
                         plan.append((px + ox, py + oy, px + ox, py + oy))
                         have.append((px + ox, py + oy))
@@ -602,41 +605,54 @@ def patch_rules(min_track=None):
     json.dump(j, open(p, "w"), indent=2)
 
 
-def route_flow(board, passes=40):
-    """Freerouting 2.5.0: only the locked RF chain and a few RF-critical GND vias are pre-routed; GND stays a normal net with the In1 plane."""
-    import subprocess
-    dsn, ses = os.path.join(BUILD, "route.dsn"), os.path.join(BUILD, "route.ses")
-    for t in board.GetTracks():
-        t.SetLocked(True)
-    cc = {"C22", "C23", "C24", "Y1"}   # RF-critical GND returns stay fixed
-    apply_pad_vias(board, plan_pad_vias(board, only=cc), cc | {"U1"}, ties=(("U1", ("16", "19"), "21"),))
-    for t in board.GetTracks():
-        t.SetLocked(True)
-    nc = board.GetDesignSettings().m_NetSettings.GetDefaultNetclass()
-    nc.SetClearance(mm(0.15))
-    nc.SetTrackWidth(mm(0.2))
-    gnd_zone(board)
+def write_dsn(board, dsn):
+    """Export the Specctra DSN and add the net classes: gnd (free layers), usb (0.15 mm), power (wide, outer layers), rest (off In1)."""
     pcbnew.ExportSpecctraDSN(board, dsn)
+    names = {str(n).lstrip("/"): str(n) for n in board.GetNetsByName().keys()}
+    power = sorted({names[p[0]] for p in K.POWER_PATHS})
     t = open(dsn).read()
     head, tail = t.split("(class kicad_default", 1)
-    tail = re.sub(r"(?<=\s)GND(?=\s)", "", tail, count=1)
-    tail = tail.replace('(use_via "Via[0-3]_500:250_um")', '(use_via "Via[0-3]_500:250_um")\n        (use_layer F.Cu In2.Cu B.Cu)', 1)   # signals stay off the In1 GND plane
-    gcls = '(class gnd GND (circuit (use_via "Via[0-3]_500:250_um")) (rule (width 200) (clearance 150)))\n    '
-    for n in ("/USB_DN_C", "/USB_DP_C"):
+    for n in ["GND", "/USB_DN_C", "/USB_DP_C"] + power:
         tail = re.sub(r"(?<=\s)" + re.escape(n) + r"(?=\s)", "", tail, count=1)
-    gcls += ('(class usb /USB_DN_C /USB_DP_C (circuit (use_via "Via[0-3]_500:250_um") (use_layer F.Cu In2.Cu B.Cu))'
-             ' (rule (width 150) (clearance 150)))\n    ')   # 0.15 mm D+/D- escape from the 0.5 mm pitch USB-C pads
-    t = head + gcls + "(class kicad_default" + tail
-    open(dsn, "w").write(t)
+    tail = tail.replace('(use_via "Via[0-3]_500:250_um")', '(use_via "Via[0-3]_500:250_um")\n        (use_layer F.Cu In2.Cu B.Cu)', 1)   # signals stay off the In1 GND plane
+    via = '(use_via "Via[0-3]_500:250_um")'
+    classes = ('(class gnd GND (circuit %s) (rule (width 200) (clearance 150)))\n    ' % via
+               + '(class usb /USB_DN_C /USB_DP_C (circuit %s (use_layer F.Cu In2.Cu B.Cu)) (rule (width 150) (clearance 150)))\n    ' % via   # 0.15 mm escape from the 0.5 mm pitch USB-C pads
+               + '(class power %s (circuit %s (use_layer %s)) (rule (width %d) (clearance 150)))\n    ' % (" ".join(power), via, " ".join(K.POWER_LAYERS), round(K.POWER_WIDTH * 1000)))
+    open(dsn, "w").write(head + classes + "(class kicad_default" + tail)
+
+
+def run_router(board, dsn, ses, passes, extra=()):
+    import subprocess
     if os.path.exists(ses):
         os.remove(ses)
     tools = os.path.join(HERE, "..", "..", "scratch", "tools")
     cmd = [os.path.join(tools, "jdk25", "Contents", "Home", "bin", "java")] + JVM_QUIET + ["-jar", os.path.join(tools, "freerouting-2.5.0.jar"),
            "--gui.enabled=false", "--user_data_path=" + os.path.abspath(os.path.join(tools, "fr25data")),
-           "--router.copperToEdgeClearanceUm=300", "--router.automatic_neckdown=false",
-           "-de", dsn, "-do", ses, "-mp", str(passes)]
+           "--router.copperToEdgeClearanceUm=300", "--router.automatic_neckdown=false"] + list(extra) + ["-de", dsn, "-do", ses, "-mp", str(passes)]
     subprocess.run(cmd, check=False)
     print("ses import:", pcbnew.ImportSpecctraSES(board, ses), flush=True)
+
+
+def lock_all(board):
+    for t in board.GetTracks():
+        t.SetLocked(True)
+
+
+def route_flow(board, passes=40):
+    """Freerouting 2.5.0. Fixed before routing: the RF chain and the RF-critical GND vias. Power nets are constrained by a router class
+    (width and layers from constraints.py), which routes completely; a separate power-first pass and extra fixed vias made completion worse."""
+    import subprocess
+    dsn, ses = os.path.join(BUILD, "route.dsn"), os.path.join(BUILD, "route.ses")
+    lock_all(board)
+    apply_pad_vias(board, plan_pad_vias(board, only=K.RF_GND_PARTS), K.RF_GND_PARTS | {"U1"}, ties=K.GND_TIES)
+    lock_all(board)
+    nc = board.GetDesignSettings().m_NetSettings.GetDefaultNetclass()
+    nc.SetClearance(mm(0.15))
+    nc.SetTrackWidth(mm(0.2))
+    gnd_zone(board)
+    write_dsn(board, dsn)
+    run_router(board, dsn, ses, passes)
     apply_pad_vias(board, plan_pad_vias(board, skip_within=1.3), {"U3"})   # remaining GND returns, added after routing in free space only
     stitch(board)
     pcb = os.path.join(BUILD, "TPMS_Board.kicad_pcb")
