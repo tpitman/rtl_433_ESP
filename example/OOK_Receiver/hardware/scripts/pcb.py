@@ -274,61 +274,6 @@ def outline(board):
         board.Add(seg)
 
 
-def route(board, plan, passes=40):
-    import subprocess
-    dsn = os.path.join(BUILD, "route.dsn")
-    ses = os.path.join(BUILD, "route.ses")
-    pcbnew.ExportSpecctraDSN(board, dsn)
-    t = open(dsn).read()
-    a, b, c, d = (int(v * 1000) for v in (0.45, W - 0.45, 0.45, H - 0.45))
-    plane = "\n    (plane GND (polygon In1.Cu 0 %d %d %d %d %d %d %d %d))" % (a, -c, b, -c, b, -d, a, -d)
-    t = re.sub(r"(\(boundary\s*\(path pcb 0[^)]*\)\s*\))", lambda m: m.group(1) + plane, t, count=1)
-    t = re.sub(r"(\(layer In1\.Cu\s*\(type) signal", r"\1 power", t)   # In1.Cu = solid GND plane
-    ko = ""
-    for px, py, qx, qy in plan:
-        for ly in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"):
-            ko += "\n    (keepout \"\" (circle %s 500 %d %d))" % (ly, qx * 1000, -qy * 1000)
-        if (px, py) != (qx, qy):
-            ko += "\n    (keepout \"\" (path F.Cu 200 %d %d %d %d))" % (px * 1000, -py * 1000, qx * 1000, -qy * 1000)
-    e = 700
-    for ly in ("F.Cu", "In2.Cu", "B.Cu"):
-        ko += "\n    (keepout \"\" (rect %s 0 0 %d %d))" % (ly, e, -int(H * 1000))
-        ko += "\n    (keepout \"\" (rect %s %d 0 %d %d))" % (ly, int(W * 1000) - e, int(W * 1000), -int(H * 1000))
-        ko += "\n    (keepout \"\" (rect %s 0 0 %d %d))" % (ly, int(W * 1000), -e)
-    t = re.sub(r"(\(boundary\s*\(path pcb 0[^)]*\)\s*\))", lambda m: m.group(1) + ko, t, count=1)
-    t = t.replace("(clearance 200)", "(clearance 150)").replace("(width 200)", "(width 200)")
-    rf = ["/ANT", "/RF_P", "/RF_N", "/RF_X", "/RF_Y", "/RF_Z", "/RF_L2", "/RF_L2m", "/RF_L3m", "/RF_L4m", "/RF_L5m"]
-    def gnd_wire(m):
-        return '(keepout "" (path %s))' % m.group(1)
-
-    def gnd_via(m):
-        return "".join('(keepout "" (circle %s 500 %s %s))\n    ' % (ly, m.group(1), m.group(2))
-                       for ly in ("F.Cu", "In1.Cu", "In2.Cu", "B.Cu"))
-    t = re.sub(r"\(wire \(path ([^)]*)\)\(net GND\)\(type route\)\)", gnd_wire, t)
-    t = re.sub(r'\(via "[^"]*"\s+(-?\d+) (-?\d+) \(net GND\)\(type route\)\)', gnd_via, t)
-    t = re.sub(r"\(net GND\s*\(pins[^)]*\)\s*\)", "", t, count=1)
-    head, tail = t.split("(class kicad_default", 1)
-    tail = re.sub(r"(?<=\s)GND(?=\s)", "", tail, count=1)
-    for n in rf:
-        tail = re.sub(r"(?<=\s)" + re.escape(n) + r"(?=\s)", "", tail, count=1)
-    rfcls = ("(class rf " + " ".join(rf) + "\n      (circuit (use_via \"Via[0-3]_500:250_um\") (use_layer F.Cu))"
-             "\n      (rule (width 250) (clearance 150))\n    )\n    ")
-    t = head + rfcls + "(class kicad_default" + tail
-    open(dsn, "w").write(t)
-    tools = os.path.join(HERE, "..", "..", "scratch", "tools")
-    if os.path.exists(ses):
-        os.remove(ses)
-    if os.environ.get("ROUTER", "fr19") == "fr19":
-        cmd = ["java"] + JVM_QUIET + ["-jar", os.path.join(tools, "fr19.jar"), "-de", dsn, "-do", ses, "-mp", str(passes)]
-    else:
-        cmd = [os.path.join(tools, "jdk25", "Contents", "Home", "bin", "java")] + JVM_QUIET + ["-jar", os.path.join(tools, "freerouting-2.5.0.jar"),
-               "--gui.enabled=false", "--user_data_path=" + os.path.abspath(os.path.join(tools, "fr25data")),
-               "--router.automatic_neckdown=false", "--router.fanout.enabled=false",
-               "-de", dsn, "-do", ses, "-mp", str(passes)]
-    subprocess.run(cmd, check=False)
-    print("ses import:", pcbnew.ImportSpecctraSES(board, ses), flush=True)
-
-
 def rf_route(board):
     """Hand-routed RF chain: straight top-layer segments, GND shunts via vias."""
     pad = {}
@@ -643,9 +588,9 @@ def stitch(board, pitch=4.0, clr=0.55):
     print("stitching vias:", n)
 
 
-def patch_rules(d=None, min_track=None):
+def patch_rules(min_track=None):
     import json
-    p = os.path.join(d or BUILD, "TPMS_Board.kicad_pro")
+    p = os.path.join(BUILD, "TPMS_Board.kicad_pro")
     j = json.load(open(p))
     r = j["board"]["design_settings"]["rules"]
     r["min_copper_edge_clearance"] = 0.3
@@ -657,16 +602,14 @@ def patch_rules(d=None, min_track=None):
     json.dump(j, open(p, "w"), indent=2)
 
 
-def route25_flow(board, passes=40):
-    """Freerouting 2.5.0 with minimal constraints: only the locked RF chain is pre-routed; GND stays a normal net with the In1 plane."""
-    import shutil, subprocess
-    out = os.path.join(BUILD, "fr25")
-    os.makedirs(out, exist_ok=True)
-    dsn, ses = os.path.join(out, "route.dsn"), os.path.join(out, "route.ses")
+def route_flow(board, passes=40):
+    """Freerouting 2.5.0: only the locked RF chain and a few RF-critical GND vias are pre-routed; GND stays a normal net with the In1 plane."""
+    import subprocess
+    dsn, ses = os.path.join(BUILD, "route.dsn"), os.path.join(BUILD, "route.ses")
     for t in board.GetTracks():
         t.SetLocked(True)
     cc = {"C22", "C23", "C24", "Y1"}   # RF-critical GND returns stay fixed
-    apply_pad_vias(board, plan_pad_vias(board, only=cc), cc if "--no-ties" in sys.argv else cc | {"U1"}, ties=(("U1", ("16", "19"), "21"),))
+    apply_pad_vias(board, plan_pad_vias(board, only=cc), cc | {"U1"}, ties=(("U1", ("16", "19"), "21"),))
     for t in board.GetTracks():
         t.SetLocked(True)
     nc = board.GetDesignSettings().m_NetSettings.GetDefaultNetclass()
@@ -690,20 +633,19 @@ def route25_flow(board, passes=40):
     tools = os.path.join(HERE, "..", "..", "scratch", "tools")
     cmd = [os.path.join(tools, "jdk25", "Contents", "Home", "bin", "java")] + JVM_QUIET + ["-jar", os.path.join(tools, "freerouting-2.5.0.jar"),
            "--gui.enabled=false", "--user_data_path=" + os.path.abspath(os.path.join(tools, "fr25data")),
-           "--router.copperToEdgeClearanceUm=300", "--router.automatic_neckdown=" + ("true" if "--neck" in sys.argv else "false"),
+           "--router.copperToEdgeClearanceUm=300", "--router.automatic_neckdown=false",
            "-de", dsn, "-do", ses, "-mp", str(passes)]
     subprocess.run(cmd, check=False)
     print("ses import:", pcbnew.ImportSpecctraSES(board, ses), flush=True)
     apply_pad_vias(board, plan_pad_vias(board, skip_within=1.3), {"U3"})   # remaining GND returns, added after routing in free space only
     stitch(board)
-    pcb = os.path.join(out, "TPMS_Board.kicad_pcb")
+    pcb = os.path.join(BUILD, "TPMS_Board.kicad_pcb")
     board.Save(pcb)
-    shutil.copy(os.path.join(BUILD, "TPMS_Board.kicad_pro"), os.path.join(out, "TPMS_Board.kicad_pro"))
-    patch_rules(out, 0.15)
+    patch_rules(min_track=0.15)
     subprocess.run(["/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli", "pcb", "drc", "--refill-zones",
-                    "--save-board", "--severity-error", "-o", os.path.join(out, "drc.rpt"), pcb],
+                    "--save-board", "--severity-error", "-o", os.path.join(BUILD, "drc.rpt"), pcb],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    print("fr25 saved")
+    print("routed and saved")
 
 
 if __name__ == "__main__":
@@ -714,23 +656,10 @@ if __name__ == "__main__":
     outline(board)
     antenna_keepout(board)
     rf_route(board)
-    if "--route25" in sys.argv:
-        route25_flow(board)
-        sys.exit(0)
     if "--route" in sys.argv:
-        plan = plan_pad_vias(board)
-        route(board, plan)
+        route_flow(board)
+    else:
         board.Save(os.path.join(BUILD, "TPMS_Board.kicad_pcb"))
-        apply_pad_vias(board, plan)
-        stitch(board)
-        gnd_zone(board)
-    board.Save(os.path.join(BUILD, "TPMS_Board.kicad_pcb"))
-    print("saved")
-    patch_rules()
-    if "--route" in sys.argv:
-        import subprocess
-        pcb = os.path.join(BUILD, "TPMS_Board.kicad_pcb")
-        subprocess.run(["/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli", "pcb", "drc", "--refill-zones",
-                        "--save-board", "--severity-error", "-o", os.path.join(BUILD, "drc.rpt"), pcb],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print("saved")
+        patch_rules()
 
