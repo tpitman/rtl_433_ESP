@@ -183,14 +183,33 @@ def check_gnd_returns(b):
     print("  %d SMD GND pads, worst %s" % (len(worst), ", ".join("%s %.2f" % (n, d) for d, n in worst[:4])))
 
 
+def check_polarity(b):
+    print("Diode and LED polarity (anode/cathode nets)")
+    names = {str(n).lstrip("/"): str(n) for n in b.GetNetsByName().keys()}
+    bad = 0
+    for ref, (an, ca) in K.DIODE_ORIENT.items():
+        f = b.FindFootprintByReference(ref)
+        pads = {p.GetNumber(): p.GetNetname() for p in f.Pads()}
+        if pads.get("1") != names[ca] or pads.get("2") != names[an]:
+            fail("%s reversed or wrong nets: cathode %s (want %s), anode %s (want %s)" % (ref, pads.get("1"), ca, pads.get("2"), an))
+            bad += 1
+    if not bad:
+        print("  %d diodes/LEDs correct" % len(K.DIODE_ORIENT))
+
+
 def check_keepout_and_plane(b):
     print("Antenna keepout and In1 plane")
     W = 52.0
     x0, x1, y1 = W / 2 - 11, W / 2 + 11, 5.6
     for t in b.GetTracks():
-        bb = t.GetBoundingBox()
-        if bb.GetRight() / M > x0 and bb.GetLeft() / M < x1 and bb.GetTop() / M < y1:
-            fail("copper in the antenna keepout: %s on layer %s" % (t.GetNetname(), t.GetLayerName()))
+        s, e = t.GetStart(), t.GetEnd()
+        half = (t.GetWidth(t.TopLayer()) if t.GetClass() == "PCB_VIA" else t.GetWidth()) / M / 2
+        n = max(1, int(math.hypot(e.x - s.x, e.y - s.y) / M / 0.05))
+        for i in range(n + 1):   # exact segment geometry; a long diagonal's bounding box can overlap the keepout without entering it
+            x, y = (s.x + (e.x - s.x) * i / n) / M, (s.y + (e.y - s.y) * i / n) / M
+            if x0 - half < x < x1 + half and y - half < y1:
+                fail("copper in the antenna keepout: %s on layer %s" % (t.GetNetname(), t.GetLayerName()))
+                break
     for f in b.GetFootprints():
         if f.GetReference() == "U7":
             continue
@@ -208,6 +227,7 @@ def check_keepout_and_plane(b):
 if __name__ == "__main__":
     board = pcbnew.LoadBoard(PCB)
     check_drc()
+    check_polarity(board)
     check_power(board)
     check_gnd_returns(board)
     check_keepout_and_plane(board)

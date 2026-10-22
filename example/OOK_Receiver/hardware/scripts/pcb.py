@@ -195,6 +195,7 @@ def place(board):
     for ref, x, y in (("SW1", 8.0, 16.0), ("SW2", W - 8.0, 17.0)):
         put(ref, x, y)
     done = set(P.rects)
+    P.rects.update(K.ROUTING_CHANNELS)   # strips kept free of parts so known choke points stay routable
 
     def around(ref, anchor, refs, rot=0, dx=0.0, dy=0.0):
         ax, ay = P.pad(anchor, ref) if isinstance(ref, str) else (0, 0)
@@ -241,10 +242,13 @@ def place(board):
     near("C30", P.pad("Y1", "3")[0] - 2.2, P.pad("Y1", "3")[1], 180)
     group("U1", ["C22", "C23", "C24", "C25", "C26", "C27", "C28", "FB1"])
     # --- charger / battery -------------------------------------------------------
-    group("U3", ["C10", "C11", "C12", "C13", "R12", "R13", "R14", "R15", "R16", "R17", "R18", "D5", "D3", "Q2", "D7", "LED3", "R28"])
+    x12, y12 = P.pad("U7", "12")   # CHG_N goes to the ESP32; keep its LED and pull-up beside it, not in the crowded charger corner
+    for r in ("R17", "LED3", "R28"):
+        near(r, x12, y12, 90)
+    group("U3", ["C10", "C11", "C12", "C13", "R12", "R13", "R14", "R15", "R16", "R18", "D5", "D3", "Q2"])
+    group("U3", ["Q3", "C40", "R25", "R26", "R27", "Q5"])   # power switch: SYS is a net of the charger, so keep Q3 and its parts beside it, not last
     group("J1", ["D6", "C9", "R10", "R11"])
-    group("J4", ["Q4", "C14", "R19", "R20"])
-    group("U5", ["Q3", "Q5", "R25", "R26", "C40", "R27"])
+    group("Q3", ["Q4", "C14", "R19", "R20"])   # Q4 shares SW_G with Q3 and Q5 and sits on VBAT beside the charger; at J4 it stretched SW_G over 37 mm
     # --- UI ------------------------------------------------------------------------
     for r, x, y in (("LED1", 14.0, 23.0), ("LED2", 14.0, 20.0)):
         near(r, x, y)
@@ -521,6 +525,49 @@ def plan_pad_vias(board, clr=0.25, skip_within=0.0, only=None):
     return plan
 
 
+def pad_bars(board):
+    """Join same-net pads of fine-pitch parts with short fixed tracks (constraints.PAD_BARS). Stacked pads (same centre) get a 0.4 mm stub toward the footprint centre."""
+    for ref, pins, w in K.PAD_BARS:
+        f = board.FindFootprintByReference(ref)
+        pads = [p for p in f.Pads() if p.GetNumber() in pins]
+        for a, c in zip(pads, pads[1:]):
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(a.GetPosition())
+            if abs(a.GetX() - c.GetX()) + abs(a.GetY() - c.GetY()) < mm(0.01):
+                step = mm(0.4) if f.GetPosition().y > a.GetY() else -mm(0.4)
+                t.SetEnd(pcbnew.VECTOR2I(a.GetX(), a.GetY() + step))
+            else:
+                t.SetEnd(c.GetPosition())
+            t.SetWidth(mm(w))
+            t.SetLayer(pcbnew.F_Cu)
+            t.SetNetCode(a.GetNetCode())
+            board.Add(t)
+
+
+def pad_escapes(board):
+    """Fixed stub plus via on each pad of constraints.PAD_ESCAPES, running toward the footprint centre."""
+    for ref, pins, dist in K.PAD_ESCAPES:
+        f = board.FindFootprintByReference(ref)
+        for p in f.Pads():
+            if p.GetNumber() not in pins:
+                continue
+            sign = -1 if f.GetPosition().y < p.GetY() else 1
+            y_end = p.GetY() + sign * (p.GetBoundingBox().GetHeight() // 2 + mm(dist))
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(p.GetPosition())
+            t.SetEnd(pcbnew.VECTOR2I(p.GetX(), y_end))
+            t.SetWidth(mm(0.15))
+            t.SetLayer(pcbnew.F_Cu)
+            t.SetNetCode(p.GetNetCode())
+            board.Add(t)
+            v = pcbnew.PCB_VIA(board)
+            v.SetPosition(pcbnew.VECTOR2I(p.GetX(), y_end))
+            v.SetWidth(mm(0.5))
+            v.SetDrill(mm(0.25))
+            v.SetNetCode(p.GetNetCode())
+            board.Add(v)
+
+
 def apply_pad_vias(board, plan, refs=None, ties=None):
     gnd = board.GetNetcodeFromNetname("GND")
     # GND pins that sit beside an exposed pad: tie them straight into it
@@ -619,7 +666,7 @@ def write_dsn(board, dsn):
     classes = ('(class gnd GND (circuit %s) (rule (width 200) (clearance 150)))\n    ' % via
                + '(class usb /USB_DN_C /USB_DP_C (circuit %s (use_layer F.Cu In2.Cu B.Cu)) (rule (width 150) (clearance 150)))\n    ' % via   # 0.15 mm escape from the 0.5 mm pitch USB-C pads
                + '(class power %s (circuit %s (use_layer %s)) (rule (width %d) (clearance 150)))\n    ' % (" ".join(power), via, " ".join(K.POWER_LAYERS), round(K.POWER_WIDTH * 1000)))
-    open(dsn, "w").write(head + classes + "(class kicad_default" + tail)
+    open(dsn, "w").write(head + classes + "(class kicad_default" + tail.replace("(clearance 150)", "(clearance %d)" % round(K.ROUTER_CLEARANCE * 1000)))
 
 
 def run_router(board, dsn, ses, passes, extra=()):
@@ -646,6 +693,8 @@ def route_flow(board, passes=40):
     dsn, ses = os.path.join(BUILD, "route.dsn"), os.path.join(BUILD, "route.ses")
     lock_all(board)
     apply_pad_vias(board, plan_pad_vias(board, only=K.RF_GND_PARTS), K.RF_GND_PARTS | {"U1"}, ties=K.GND_TIES)
+    pad_bars(board)
+    pad_escapes(board)
     lock_all(board)
     nc = board.GetDesignSettings().m_NetSettings.GetDefaultNetclass()
     nc.SetClearance(mm(0.15))
@@ -657,7 +706,7 @@ def route_flow(board, passes=40):
     stitch(board)
     pcb = os.path.join(BUILD, "TPMS_Board.kicad_pcb")
     board.Save(pcb)
-    patch_rules(min_track=0.15)
+    patch_rules(min_track=K.MIN_TRACK)
     subprocess.run(["/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli", "pcb", "drc", "--refill-zones",
                     "--save-board", "--severity-error", "-o", os.path.join(BUILD, "drc.rpt"), pcb],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

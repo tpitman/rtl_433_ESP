@@ -51,7 +51,7 @@ static LIS3DH lis3dh;
 static Preferences preferences;
 
 static bool subscribedToAccelerometer = false;
-
+static volatile bool batteryUpdatePending = false; // set by onSubscribe (BLE task), sent from loop()
 // Configuration storage functions
 void saveConfiguration() {
   if (!preferences.begin("tpms-config", false)) {
@@ -220,6 +220,9 @@ class CharacteristicCallbacks : public NimBLECharacteristicCallbacks {
       str += " Subscribed to notifications and indications for ";
     }
     str += uuid;
+
+    if (subValue != 0 && uuid == bleBatteryCharacteristicUUID)
+      batteryUpdatePending = true;
 
     Serial.printf("%s\n", str.c_str());
   }
@@ -485,7 +488,8 @@ void loop() {
 
   rf.loop();
 
-  if (battery_timeout++ % 10000 == 0) {
+  if (battery_timeout++ % 10000 == 0 || batteryUpdatePending) {
+    batteryUpdatePending = false;
     _milliVolts = readMilliVolts(A2);
 
     if (_milliVolts > 4100)

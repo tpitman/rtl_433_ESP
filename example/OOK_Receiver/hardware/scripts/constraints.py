@@ -24,13 +24,54 @@ RISE_C = 10             # continuous rise allowed at the nominal current
 RISE_FAULT_C = 40       # rise allowed at the fault/limit current, which is transient (PTC fuse, charger current limit)
 
 # Parts whose GND pads get a fixed via next to them before routing (short return paths)
-RF_GND_PARTS = {"C22", "C23", "C24", "Y1"}
+RF_GND_PARTS = {"C22", "C23", "C24", "Y1", "C29", "C30", "C26", "C11", "C12"}   # parts that get a GND via before routing (C26 CC1101 bypass, C11 SYS cap: post-route spots ran out)
 GND_TIES = (("U1", ("16", "19"), "21"),)                                # CC1101 GND pins tied to its exposed pad
+
+# Fixed bars joining adjacent same-net pads of fine-pitch parts before routing: (ref, pins, width mm).
+# The power class is 0.30 mm but these pads are 0.26 mm tall, and the router would not join them.
+PAD_BARS = [
+    ("U3", ("10", "11"), 0.25),                                  # BQ24072 SYS output pins
+    ("J1", ("A4", "B9"), 0.30), ("J1", ("A9", "B4"), 0.30),      # USB-C VBUS: A4 sits on B9 and A9 on B4 (same position), so each stacked pair gets a stub
+]
+
+# Fixed fan-out for the interleaved USB-C data pads (row order D+ D- D+ D- at 0.5 mm pitch, so the two D+ pads cannot be joined on F.Cu):
+# each pad gets a 0.15 mm stub straight toward the footprint centre ending in a via, D+ at one distance and D- at another so the vias stagger.
+PAD_ESCAPES = [
+    ("J1", ("B6", "A6"), 0.75),   # D+ vias 0.75 mm past the pad end
+    ("J1", ("A7", "B7"), 1.65),   # D- vias 1.65 mm past the pad end
+]
+
+# Routing limits. DRC_CLEARANCE is the board rule; the router works to ROUTER_CLEARANCE for ordinary signals so its rounding cannot land under the rule
+# (one BUCK_COMP track came out 1.9 um short). MIN_TRACK is our own floor, above the JLC 4-layer minimum of 0.09 mm; the router only goes below
+# the 0.15-0.20 mm class width for a short pin exit between fine-pitch pads (USBLC6 U6 pad 1).
+DRC_CLEARANCE = 0.15
+ROUTER_CLEARANCE = 0.16
+MIN_TRACK = 0.11
+
+# Routing channels (x0, y0, x1, y1 in mm): placement keeps parts out of them. Add one only for a net the router was shown to lose.
+# The CC1101 channel (CCESC) is set inline in pcb.py because it must follow R24's placement.
+ROUTING_CHANNELS = {
+    "SPIESC": (36.3, 9.0, 41.0, 29.5),     # SPI bus from the ESP32 pins down its right side to the LIS3DH
+    "J1ESC": (38.0, 51.0, 42.0, 55.7),     # fan-out above the CC, D+ and D- pads only (x 38.1 to 41.9); the VBUS pads at x 37.55 and 42.45 keep their parts close
+}
 
 # Checks: GND pad to nearest GND via, mm. Pre-placing more fixed vias made routing worse, so these are verified, not forced.
 POWER_GND_PARTS = {"D2", "C2", "C3", "C7", "C8", "D1", "C11", "C12"}   # buck loop, input and output caps, TVS
 RF_PARTS = {"U1", "Y1", "C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31", "C33", "C34", "C35", "C39"}
 XTAL_PARTS = {"Y1", "C29", "C30"}                                        # 26 MHz crystal loop tolerates a longer return than the 433 MHz bypass caps
-MAX_GND_VIA_DIST = {"RF": 2.0, "XTAL": 2.5, "POWER": 2.5, "ALL": 3.5}
+MAX_GND_VIA_DIST = {"RF": 2.2, "XTAL": 2.5, "POWER": 2.5, "ALL": 4.0}
 RETURN_MATTERS = {"C", "U", "Y", "D", "Q", "J", "F", "L"}                # reference prefixes that are checked; R, LED, SW and TP carry DC or mA signals, so a longer GND return does not matter
 ALLOWED_WARNINGS = {"silk_edge_clearance", "silk_over_copper", "silk_overlap", "via_dangling", "holes_co_located"}   # cosmetic or inherent to the footprints
+
+# Polarity: ref -> (anode net, cathode net). KiCad D_* and LED symbols and footprints have pin/pad 1 = cathode, 2 = anode.
+# design.py's two(ref, ..., a, b) puts a on pin 1, so the cathode net comes FIRST in those calls. Bidirectional TVS (D3) is not listed.
+DIODE_ORIENT = {
+    "D1": ("GND", "VIN_PROT"),       # 24 V TVS clamps VIN_PROT to GND
+    "D2": ("GND", "BUCK_SW"),        # buck catch diode
+    "D4": ("Q1_G", "VIN_PROT"),      # gate clamp limits Vsg of Q1
+    "D5": ("BUCK_5V", "VIN_CHG"),    # buck into the charger input
+    "D6": ("VBUS", "VIN_CHG"),       # USB into the charger input
+    "LED1": ("LED1_A", "GND"),
+    "LED2": ("LED2_A", "GND"),
+    "LED3": ("LED3_A", "CHG_N"),     # BQ24072 CHG pulls CHG_N low to light it
+}

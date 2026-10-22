@@ -8,7 +8,7 @@ KICAD=/Applications/KiCad/KiCad.app/Contents
 KPY=$KICAD/Frameworks/Python.framework/Versions/Current/bin/python3
 CLI=$KICAD/MacOS/kicad-cli
 BUILD=../build
-LOG=../scratch
+LOG=../../scratch
 
 echo "== 1/6 router tools"
 ./setup_tools.sh
