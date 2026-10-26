@@ -66,6 +66,7 @@ def build_board(comps, nets):
     b = pcbnew.BOARD()
     ds = b.GetDesignSettings()
     ds.SetCopperLayerCount(4)
+    ds.SetBoardThickness(int(round(K.FAB["thickness"] * 1000000)))
     nc = ds.m_NetSettings.GetDefaultNetclass()
     nc.SetViaDiameter(mm(0.5))
     nc.SetViaDrill(mm(0.25))
@@ -544,6 +545,21 @@ def pad_bars(board):
             board.Add(t)
 
 
+def ep_vias(board):
+    """Fixed GND vias inside the exposed pads listed in constraints.EP_VIAS (corners, plus the centre if asked)."""
+    gnd = board.GetNetcodeFromNetname("GND")
+    for ref, (pn, off, centre) in K.EP_VIAS.items():
+        pad = [p for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == pn][0]
+        pts = [(sx * off, sy * off) for sx in (-1, 1) for sy in (-1, 1)] + ([(0.0, 0.0)] if centre else [])
+        for dx, dy in pts:
+            v = pcbnew.PCB_VIA(board)
+            v.SetPosition(pcbnew.VECTOR2I(pad.GetX() + mm(dx), pad.GetY() + mm(dy)))
+            v.SetWidth(mm(0.5))
+            v.SetDrill(mm(0.25))
+            v.SetNetCode(gnd)
+            board.Add(v)
+
+
 def pad_escapes(board):
     """Fixed stub plus via on each pad of constraints.PAD_ESCAPES, running toward the footprint centre."""
     for ref, pins, dist in K.PAD_ESCAPES:
@@ -663,9 +679,10 @@ def write_dsn(board, dsn):
         tail = re.sub(r"(?<=\s)" + re.escape(n) + r"(?=\s)", "", tail, count=1)
     tail = tail.replace('(use_via "Via[0-3]_500:250_um")', '(use_via "Via[0-3]_500:250_um")\n        (use_layer F.Cu In2.Cu B.Cu)', 1)   # signals stay off the In1 GND plane
     via = '(use_via "Via[0-3]_500:250_um")'
-    classes = ('(class gnd GND (circuit %s) (rule (width 200) (clearance 150)))\n    ' % via
+    rc = round(K.ROUTER_CLEARANCE * 1000)
+    classes = ('(class gnd GND (circuit %s) (rule (width 200) (clearance %d)))\n    ' % (via, rc)
                + '(class usb /USB_DN_C /USB_DP_C (circuit %s (use_layer F.Cu In2.Cu B.Cu)) (rule (width 150) (clearance 150)))\n    ' % via   # 0.15 mm escape from the 0.5 mm pitch USB-C pads
-               + '(class power %s (circuit %s (use_layer %s)) (rule (width %d) (clearance 150)))\n    ' % (" ".join(power), via, " ".join(K.POWER_LAYERS), round(K.POWER_WIDTH * 1000)))
+               + '(class power %s (circuit %s (use_layer %s)) (rule (width %d) (clearance %d)))\n    ' % (" ".join(power), via, " ".join(K.POWER_LAYERS), round(K.POWER_WIDTH * 1000), rc))
     open(dsn, "w").write(head + classes + "(class kicad_default" + tail.replace("(clearance 150)", "(clearance %d)" % round(K.ROUTER_CLEARANCE * 1000)))
 
 
@@ -686,6 +703,71 @@ def lock_all(board):
         t.SetLocked(True)
 
 
+def fab_marks(board):
+    """Bottom silk: the stackup name and JLC's order-number placeholder, each on the first spot with no exposed copper or hole within 0.3 mm.
+    Tracks and vias are tented with mask, so silk over them is fine."""
+    f = K.FAB
+    size, thick = K.SILK_MIN
+    obstacles = []
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.GetDrillSizeX() > 0 or p.IsOnLayer(pcbnew.B_Cu):
+                obstacles.append(p.GetBoundingBox())
+    for tx in ("%s\n%dL %.1fmm %s" % (f["stackup"], f["layers"], f["thickness"], f["finish"]), "JLCJLCJLCJLC"):
+        t = pcbnew.PCB_TEXT(board)
+        t.SetLayer(pcbnew.B_SilkS)
+        t.SetMirrored(True)
+        t.SetText(tx)
+        t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
+        t.SetTextThickness(mm(thick))
+        spot = None
+        for yy in range(int(H - 3), 8, -1):
+            for dx in range(0, int(W / 2) - 4):
+                for x in (W / 2 + dx, W / 2 - dx):
+                    t.SetPosition(pcbnew.VECTOR2I(mm(x), mm(yy)))
+                    bb = t.GetBoundingBox()
+                    bb.Inflate(mm(0.3))
+                    if bb.GetLeft() > mm(2.0) and bb.GetRight() < mm(W - 2.0) and not any(bb.Intersects(o) for o in obstacles):
+                        spot = (x, yy)
+                        break
+                if spot:
+                    break
+            if spot:
+                break
+        assert spot, "no free spot on the bottom silk for " + repr(tx)
+        t.SetPosition(pcbnew.VECTOR2I(mm(spot[0]), mm(spot[1])))
+        board.Add(t)
+        obstacles.append(t.GetBoundingBox())
+        print("silk mark", repr(tx), "at", spot)
+
+
+def write_stackup(path):
+    """Insert the JLC stackup (constraints.FAB) into the saved board file; the Python API does not expose it."""
+    f = K.FAB
+    pp, core = f["prepreg"], f["core"]
+    lay = [("F.SilkS", "Top Silk Screen", None), ("F.Paste", "Top Solder Paste", None), ("F.Mask", "Top Solder Mask", f["mask"]),
+           ("F.Cu", "copper", f["cu_outer"]), ("dielectric 1", "prepreg", pp[1]), ("In1.Cu", "copper", f["cu_inner"]),
+           ("dielectric 2", "core", core[0]), ("In2.Cu", "copper", f["cu_inner"]), ("dielectric 3", "prepreg", pp[1]),
+           ("B.Cu", "copper", f["cu_outer"]), ("B.Mask", "Bottom Solder Mask", f["mask"]), ("B.Paste", "Bottom Solder Paste", None),
+           ("B.SilkS", "Bottom Silk Screen", None)]
+    eps = {"dielectric 1": (pp[0], pp[2]), "dielectric 2": ("FR4", core[1]), "dielectric 3": (pp[0], pp[2])}
+    out = ["\t\t(stackup"]
+    for name, typ, th in lay:
+        s = '\t\t\t(layer "%s" (type "%s")' % (name, typ)
+        if th is not None:
+            s += " (thickness %g)" % th
+        if name in eps:
+            s += ' (material "%s") (epsilon_r %g) (loss_tangent 0.02)' % eps[name]
+        if name.endswith("Mask"):
+            s += ' (material "Solder Mask") (epsilon_r 3.8) (loss_tangent 0)'
+        out.append(s + ")")
+    out += ['\t\t\t(copper_finish "%s")' % f["finish"], "\t\t\t(dielectric_constraints no)", "\t\t)"]
+    t = open(path).read()
+    assert "(stackup" not in t and "\t(setup\n" in t
+    t = t.replace("\t(setup\n", "\t(setup\n" + "\n".join(out) + "\n", 1)
+    open(path, "w").write(t)
+
+
 def route_flow(board, passes=40):
     """Freerouting 2.5.0. Fixed before routing: the RF chain and the RF-critical GND vias. Power nets are constrained by a router class
     (width and layers from constraints.py), which routes completely; a separate power-first pass and extra fixed vias made completion worse."""
@@ -695,6 +777,7 @@ def route_flow(board, passes=40):
     apply_pad_vias(board, plan_pad_vias(board, only=K.RF_GND_PARTS), K.RF_GND_PARTS | {"U1"}, ties=K.GND_TIES)
     pad_bars(board)
     pad_escapes(board)
+    ep_vias(board)
     lock_all(board)
     nc = board.GetDesignSettings().m_NetSettings.GetDefaultNetclass()
     nc.SetClearance(mm(0.15))
@@ -704,8 +787,10 @@ def route_flow(board, passes=40):
     run_router(board, dsn, ses, passes)
     apply_pad_vias(board, plan_pad_vias(board, skip_within=1.3), {"U3"})   # remaining GND returns, added after routing in free space only
     stitch(board)
+    fab_marks(board)
     pcb = os.path.join(BUILD, "TPMS_Board.kicad_pcb")
     board.Save(pcb)
+    write_stackup(pcb)
     patch_rules(min_track=K.MIN_TRACK)
     subprocess.run(["/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli", "pcb", "drc", "--refill-zones",
                     "--save-board", "--severity-error", "-o", os.path.join(BUILD, "drc.rpt"), pcb],

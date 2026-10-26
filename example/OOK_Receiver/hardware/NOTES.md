@@ -100,6 +100,17 @@ Reached with `./build_all.sh` from scratch, no hand fixes after the router. Ever
 - Lessons: a net that spans the board (SW_G) is a placement problem, fix it by grouping; two nets lost in turn means look at pad geometry (stacked or interleaved pads), not passes.
 - Still open: to-do 3 (Gerber/CPL), 5 (README), 6 (scratch cleanup), 8 items 2, 4, 5, 6. U3 pin 17 (exposed pad) logs "no GND via spot" but the gate passes.
 
+## Update 2026-10-26: JLC fabrication outputs (`fab.py`, step 7 of `build_all.sh`, only runs when the gate has 0 FAIL)
+- `build/fab/` gets: `TPMS_Board_gerbers.zip` (Gerbers, Excellon drill with PTH/NPTH split, `.gbrjob`, `ORDER.txt`), `BOM_JLC.csv/.xlsx`, `CPL_JLC.csv`, `BOM_HAND_ASSEMBLY.csv`, review PDFs.
+  The CPL has exactly the parts in `BOM_JLC.csv` (J2, J3, J4, J5 are hand soldered). Y is negative, like the Gerbers (same origin).
+- JLC takes the stackup ONLY from the order form, so the files cannot select it. The stackup is carried three ways so nobody has to remember: `ORDER.txt` (impedance control, JLC04161H-7628),
+  the board file and `.gbrjob` (stackup block written by `write_stackup()` in `pcb.py`, values in `constraints.FAB`, taken from jlcpcb.com/impedance), and bottom silk text (`fab_marks()`; also a `JLCJLCJLCJLC` order-number placeholder).
+  JLC's page lists its "no requirement" 4-layer 1.6 mm build with the same layers as JLC04161H-7628, but still select it.
+- Surface finish is set to ENIG in `FAB` (my default for the 0.5 mm pitch QFN/LGA parts); change it there if wanted.
+- NOT corrected by default: CPL rotations. KiCad and JLC conventions differ for some packages; check orientation in JLC's 3D view at "Confirm Parts Placement" (list in `ORDER.txt`). Record any fix in `constraints.CPL_ROT` (footprint regex -> degrees) and every rebuild applies it. It is empty; the community Fabrication-Toolkit table suggests +90 for QFN and +180 for SOT-23 but I could not get a complete or verified list.
+- Router clearance margin now also applies to the power and GND classes (0.16 mm); it fixed a 1.9 um clearance miss at L1 pad 1 that came back after the router result shifted.
+- RF microstrip: 0.38 mm over 0.2104 mm prepreg is about 47 ohm by the IPC-2141 formula (mask ignored), not 50.
+
 ## Where we stopped (2026-10-21, end of session) - superseded by the update above
 - Scripts are at the last good state: `design.py`, `pcb.py`, `build_all.sh` were reset at 15:36 after an interrupted LED3 move. `constraints.py` and `verify.py` are unchanged from the good run.
 - `build/` is STALE and not trustworthy: it is from the interrupted attempt (15:31) and its DRC shows 3 unconnected pads. First step next time:
@@ -123,18 +134,24 @@ Reached with `./build_all.sh` from scratch, no hand fixes after the router. Ever
 ## To do
 1. Done: RF area, antenna keepout, power paths and GND returns are checked by `verify.py` (no visual review, by owner's choice).
 2. Done: DRC at all severities runs in `verify.py`; only cosmetic warnings are allowed.
-3. Script the Gerber, drill, CPL (excluding J2, J3, J4 and J5) and PDF outputs.
+3. Done 2026-10-26: Gerber, drill, CPL and PDF outputs are scripted (`fab.py`). The JLC DFM check is still a manual step on their site.
 4. Check the JLC 4-layer price.
-5. Update `hardware/README.md` for the PCB flow, the router and JDK setup, and `view.sh`.
-6. Clean up `scratch/`.
-7. Firmware:
-   - Port the battery read from `readMilliVolts(A2)*2` (`OOK_Receiver.cpp`, around line 479) to GPIO39 with the 220k/220k divider.
-   - Add a PlatformIO environment for the S3 with `ARDUINO_USB_CDC_ON_BOOT=1`.
-   - Fix the SPI-pin mismatch in `lis3dh.cpp`.
-8. Still to verify in datasheets:
-   - BQ24072 BAT leakage with no input.
-   - ESP32-S3 pin-diode behaviour on an unpowered rail.
-   - TPS54360B idle current.
-   - CC1101 crystal ESR.
-   - The EP land pattern.
-   - LDO dropout.
+5. Done 2026-10-26: `hardware/README.md` rewritten for the PCB flow, router and JDK setup, `fab.py` and `view.sh`.
+6. Done 2026-10-26: the one-off Python scripts in `scratch/` are deleted (inspection helpers and the JLC parts-search queries). `build_all.sh` needs only `scratch/tools/` (router, JDK) and writes `scratch/run.log`. Kept in `scratch/`: `tools/`, `view/` (image review, `crop.py`), `ds/` (datasheet text), `jlc/` data (parts cache, old BOMs) and older reference files.
+7. Firmware, done 2026-10-26 (not built, the ESP32 firmware is built on another computer): new env `esp32s3_board` in `platformio.ini` with the GPIO map below and native USB CDC;
+   `BATTERY_ADC_PIN` (GPIO1), `STATUS_LED_GPIO` (17, LED2 green, replaces the WS2812) and `LIS_INT1` (5, also used for the deep-sleep wakeup) are build flags, defaults unchanged for the other envs.
+   GPIO map (design.py module pin -> GPIO): CC1101 CS 10, MOSI 11, SCK 12, MISO 13, GDO0 4, GDO2 6; LIS3DH CS 9, INT1 5; CHG_CE 7, CHG_N 8, PGOOD_N 15, LED1 16, LED2 17, VBAT_SENSE 1, BOOT 0, USB D- 19, D+ 20, UART0 43/44.
+   Earlier notes said the battery was on GPIO39; that is module pin 32, which is NC. Still to check on the first build: the `esp32-s3-devkitc-1` board definition's flash size (the module has 8 MB) and that FastLED, NimBLE and RadioLib compile on the S3.
+   Not wired in firmware yet: CHG_N, PGOOD_N and LED1 (charging and power-good status).
+8. Datasheet checks (ESP32-S3-WROOM-1 v1.8 is now in `TPMS/esp32/`):
+   - Done 2026-10-26, ESP32-S3: input limit is VDD + 0.3 V, so a pin driven while the module is unpowered conducts through its protection diode. All pull-ups on ESP32 nets (R17, R18, R21) go to +3V3 and Q5 clamps +3V3 when OFF, so there is no backfeed path. Strapping pins are fine: IO0 (BOOT) has the internal pull-up, IO45 and IO46 are NC with internal pull-downs (3.3 V flash, SPI boot), IO3 is NC. EN uses the recommended 10k and 1uF. N8 has no PSRAM, so IO35 to IO37 are free.
+   - BQ24072 BAT leakage with no input (skipped by owner).
+   - TPS54360B idle current (skipped by owner).
+   - Done 2026-10-26, CC1101 crystal: Y1 is JGHC S3226000151040 (LCSC C479205): 26 MHz, CL 15 pF, ESR 40 ohm, +-10 ppm initial. CC1101 wants CL 10 to 20 pF, ESR <= 100 ohm, total tolerance +-40 ppm: OK.
+     C29/C30 are 22 pF each: CL = 22/2 + 2.5 pF parasitic = 13.5 pF against the crystal's 15 pF, so the frequency sits roughly 10 to 15 ppm high (estimate). That fits the +-40 ppm budget; 25 pF each would centre it, no Basic part at that value was checked.
+   - Done 2026-10-26, exposed pads: CC1101 datasheet 7.8 asks for several tented vias in the die pad (the EM reference has 5) and under 100 % paste. KiCad's footprint splits the paste into windows, and the board is tented, so only the via count was short.
+     U1 now gets 5 fixed GND vias before routing (`constraints.EP_VIAS`, checked by `verify.py`). The same change for U3 (BQ24072, 1.6 mm pad, 4 vias) broke the SYS routing (the vias block the inner-layer path under the chip), so U3 is left as it was
+     (1 or 2 vias in the pad). The BQ24072 is a linear charger (up to about 0.7 W while charging), so U3's pad vias are the thermal weak spot; it throttles itself at its thermal limit, so the cost is a slower charge when hot. Revisit if charging runs hot.
+   - Done 2026-10-26, LDO: U5 is a TECH PUBLIC RT9080-33GJ5 (LCSC page values, not the PDF): 600 mA, dropout 0.32 V at 600 mA (3.3 V out), 2 uA Iq. The ESP32-S3 module wants a supply that can deliver 0.5 A, so 600 mA is enough with little margin, but BLE-only peaks are far lower.
+     With the battery at 3.3 V the 3.3 V rail sits near 3.2 V at light load, above the module's 3.0 V minimum.
+   - Done 2026-10-26: `verify.py` now also checks the lengths of the RF nets (`constraints.RF_NET_MAX`, `/RF_X` is 15.2 mm) and the exposed pad vias.

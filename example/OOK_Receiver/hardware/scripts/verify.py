@@ -224,6 +224,31 @@ def check_keepout_and_plane(b):
         print("  keepout clear, no signals on In1")
 
 
+def check_ep_vias(b):
+    print("Exposed pad GND vias")
+    for ref, (pn, off, centre) in K.EP_VIAS.items():
+        want = 4 + (1 if centre else 0)
+        pad = [p for p in b.FindFootprintByReference(ref).Pads() if p.GetNumber() == pn][0]
+        bb = pad.GetBoundingBox()
+        n = sum(1 for t in b.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == "GND"
+                and bb.GetLeft() < t.GetPosition().x < bb.GetRight() and bb.GetTop() < t.GetPosition().y < bb.GetBottom())
+        if n < want:
+            fail("%s exposed pad has %d GND vias (want %d)" % (ref, n, want))
+        else:
+            print("  %s: %d vias in the pad (want %d)" % (ref, n, want))
+
+
+def check_rf_lengths(b):
+    print("RF net lengths (hand-routed matching network)")
+    for net, lim in K.RF_NET_MAX.items():
+        n = sum(math.hypot(t.GetEnd().x - t.GetStart().x, t.GetEnd().y - t.GetStart().y) / M
+                for t in b.GetTracks() if t.GetClass() == "PCB_TRACK" and t.GetNetname() == "/" + net)
+        if n > lim:
+            fail("/%s is %.1f mm long (limit %.1f)" % (net, n, lim))
+        else:
+            print("  /%s %.1f mm (limit %.1f)" % (net, n, lim))
+
+
 if __name__ == "__main__":
     board = pcbnew.LoadBoard(PCB)
     check_drc()
@@ -231,5 +256,7 @@ if __name__ == "__main__":
     check_power(board)
     check_gnd_returns(board)
     check_keepout_and_plane(board)
+    check_ep_vias(board)
+    check_rf_lengths(board)
     print("\nRESULT: %d FAIL, %d warnings" % (len(fails), len(warns)))
     sys.exit(1 if fails else 0)

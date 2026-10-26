@@ -5,7 +5,11 @@
 #include <Adafruit_LIS3DH.h>
 #include <Adafruit_Sensor.h>
 
-#define LIS3DH_DEFAULT_INT_PIN 26
+#ifdef LIS_INT1
+#  define LIS3DH_DEFAULT_INT_PIN LIS_INT1
+#else
+#  define LIS3DH_DEFAULT_INT_PIN 26
+#endif
 
 struct AccelData {
   float x;

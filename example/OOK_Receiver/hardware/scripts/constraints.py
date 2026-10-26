@@ -20,6 +20,19 @@ POWER_LAYERS = ("F.Cu", "B.Cu")
 
 # Copper assumptions for the checks (JLC default 4-layer)
 T_OUTER, T_INNER = 35e-6, 17.5e-6
+
+# Fabrication order (JLCPCB). Stackup values are from https://jlcpcb.com/impedance (4-layer, 1.6 mm, JLC04161H-7628); recheck there before an order.
+# JLC reads the stackup only from the order form, so fab.py writes it into ORDER.txt, and pcb.py into the board file and the bottom silk.
+FAB = {
+    "layers": 4, "thickness": 1.6, "stackup": "JLC04161H-7628", "finish": "ENIG",   # ENIG for the 0.5 mm pitch QFN and LGA; HASL also works
+    "outer_cu_oz": 1, "inner_cu_oz": 0.5, "impedance_ohm": 50, "rf_width_mm": 0.38,
+    "prepreg": ("7628", 0.2104, 4.4), "core": (1.065, 4.6), "cu_outer": 0.035, "cu_inner": 0.0152, "mask": 0.01,
+}
+SILK_MIN = 1.0, 0.15    # JLC minimum silk text height and stroke width, mm
+
+# CPL rotation corrections for JLC: footprint-name regex -> degrees added to KiCad's rotation. Empty on purpose: add an entry only after JLC's 3D view shows
+# a part turned wrong (the community Fabrication-Toolkit table suggests +90 for ^QFN- and +180 for ^SOT-23, but it is incomplete and unverified for these parts).
+CPL_ROT = {}
 RISE_C = 10             # continuous rise allowed at the nominal current
 RISE_FAULT_C = 40       # rise allowed at the fault/limit current, which is transient (PTC fuse, charger current limit)
 
@@ -33,6 +46,10 @@ PAD_BARS = [
     ("U3", ("10", "11"), 0.25),                                  # BQ24072 SYS output pins
     ("J1", ("A4", "B9"), 0.30), ("J1", ("A9", "B4"), 0.30),      # USB-C VBUS: A4 sits on B9 and A9 on B4 (same position), so each stacked pair gets a stub
 ]
+
+# GND vias placed inside exposed pads before routing: ref -> (pad, offset mm of the corner vias, centre via too). The CC1101 datasheet (7.8) asks for several vias
+# in the exposed die pad (the EM reference uses 5), and the BQ24072 is a linear charger that dissipates up to about 0.7 W through its pad. Vias are tented (board setup).
+EP_VIAS = {"U1": ("21", 0.6, True)}
 
 # Fixed fan-out for the interleaved USB-C data pads (row order D+ D- D+ D- at 0.5 mm pitch, so the two D+ pads cannot be joined on F.Cu):
 # each pad gets a 0.15 mm stub straight toward the footprint centre ending in a via, D+ at one distance and D- at another so the vias stagger.
@@ -62,6 +79,10 @@ XTAL_PARTS = {"Y1", "C29", "C30"}                                        # 26 MH
 MAX_GND_VIA_DIST = {"RF": 2.2, "XTAL": 2.5, "POWER": 2.5, "ALL": 4.0}
 RETURN_MATTERS = {"C", "U", "Y", "D", "Q", "J", "F", "L"}                # reference prefixes that are checked; R, LED, SW and TP carry DC or mA signals, so a longer GND return does not matter
 ALLOWED_WARNINGS = {"silk_edge_clearance", "silk_over_copper", "silk_overlap", "via_dangling", "holes_co_located"}   # cosmetic or inherent to the footprints
+
+# Longest routed length (mm) of each hand-routed RF net, about 10 % over the 2026-10-26 layout, so a placement change cannot stretch the matching network unnoticed.
+# /RF_X is the long one: C32 and L7 sit either side of the L2/L6/C31 column and the trace runs under it.
+RF_NET_MAX = {"RF_P": 6.4, "RF_N": 6.4, "RF_X": 16.5, "RF_Y": 7.0, "RF_Z": 4.2, "ANT": 9.0}
 
 # Polarity: ref -> (anode net, cathode net). KiCad D_* and LED symbols and footprints have pin/pad 1 = cathode, 2 = anode.
 # design.py's two(ref, ..., a, b) puts a on pin 1, so the cathode net comes FIRST in those calls. Bidirectional TVS (D3) is not listed.

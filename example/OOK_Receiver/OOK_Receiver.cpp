@@ -22,23 +22,38 @@
 #endif
 
 #define JSON_MSG_BUFFER        512
-#define LIS3DH_INT_PIN         GPIO_NUM_26 // ESP32 GPIO pin connected to LIS3DH INT1
+#ifdef LIS_INT1
+#  define LIS3DH_INT_PIN (gpio_num_t) LIS_INT1
+#else
+#  define LIS3DH_INT_PIN GPIO_NUM_26 // ESP32 GPIO pin connected to LIS3DH INT1
+#endif
 #define SLEEP_DURATION_MINUTES 5
 #define SLEEP_DURATION_US      (SLEEP_DURATION_MINUTES * 60 * 1000000ULL)
 #define GO_TO_SLEEP_MS         30000
 
-#define LED_PIN     D8
-#define NUM_LEDS    1
-#define BRIGHTNESS  64 // Max 255
-#define LED_TYPE    WS2812B
-#define COLOR_ORDER GRB
+#ifndef BATTERY_ADC_PIN
+#  define BATTERY_ADC_PIN A2 // 220k/220k divider; custom board: GPIO1 (ADC1_CH0)
+#endif
+
+#ifdef STATUS_LED_GPIO // custom board: plain LED on a GPIO instead of the WS2812
+#  define STATUS_LED_ON()  digitalWrite(STATUS_LED_GPIO, HIGH)
+#  define STATUS_LED_OFF() digitalWrite(STATUS_LED_GPIO, LOW)
+#else
+#  define LED_PIN     D8
+#  define NUM_LEDS    1
+#  define BRIGHTNESS  64 // Max 255
+#  define LED_TYPE    WS2812B
+#  define COLOR_ORDER GRB
+#endif
 
 const char* bleServiceUUID = "e5e84350-ffd5-4b15-ba12-024b7e65ed06";
 const char* bleCharacteristicUUID = "e5e84351-ffd5-4b15-ba12-024b7e65ed06";
 const char* bleBatteryCharacteristicUUID = "e5e84352-ffd5-4b15-ba12-024b7e65ed06";
 const char* bleAccelerometerCharacteristicUUID = "e5e84353-ffd5-4b15-ba12-024b7e65ed06";
 
+#ifndef STATUS_LED_GPIO
 CRGB leds[NUM_LEDS];
+#endif
 
 String sensorLocations[4];
 
@@ -272,11 +287,15 @@ void goToDeepSleep() {
   Serial.println("Preparing to enter deep sleep.");
 
   Serial.println("Turning off the led");
+#ifdef STATUS_LED_GPIO
+  STATUS_LED_OFF();
+#else
   FastLED.setBrightness(0);
   FastLED.show();
+#endif
 
-  // Configure LIS3DH interrupt pin (GPIO26) as EXT0 wakeup source.
-  // LIS3DH click interrupt is active HIGH by default. Wake up when GPIO26 goes HIGH.
+  // Configure LIS3DH interrupt pin as EXT0 wakeup source.
+  // LIS3DH click interrupt is active HIGH by default. Wake up when the pin goes HIGH.
   Serial.println("Enabling EXT0 wakeup on GPIO " + String(LIS3DH_INT_PIN) + " (Active HIGH)");
   esp_sleep_enable_ext0_wakeup(LIS3DH_INT_PIN, 1);
 
@@ -364,10 +383,15 @@ void setup() {
     Serial.println("NVS initialized successfully");
   }
 
+#ifdef STATUS_LED_GPIO
+  pinMode(STATUS_LED_GPIO, OUTPUT);
+  STATUS_LED_ON();
+#else
   FastLED.addLeds<LED_TYPE, LED_PIN, COLOR_ORDER>(leds, NUM_LEDS).setCorrection(TypicalLEDStrip);
   FastLED.setBrightness(BRIGHTNESS);
   leds[0] = CRGB::Green;
   FastLED.show();
+#endif
 
   delay(1000);
 
@@ -422,7 +446,7 @@ void setup() {
   Log.notice(F("****** setup complete ******" CR));
   rf.getModuleStatus();
 
-  pinMode(A2, INPUT);
+  pinMode(BATTERY_ADC_PIN, INPUT);
 
   loadConfiguration();
 }
@@ -490,7 +514,7 @@ void loop() {
 
   if (battery_timeout++ % 10000 == 0 || batteryUpdatePending) {
     batteryUpdatePending = false;
-    _milliVolts = readMilliVolts(A2);
+    _milliVolts = readMilliVolts(BATTERY_ADC_PIN);
 
     if (_milliVolts > 4100)
       lastActivityTimestamp = millis();
