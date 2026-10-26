@@ -20,6 +20,7 @@ Requirements: KiCad 10 at `/Applications/KiCad/KiCad.app` (its bundled Python ru
 - `scripts/pcb.py` - placement, RF chain, router setup, post-route vias, stackup and silk marks.
 - `scripts/verify.py` - the gate: DRC at all severities, diode/LED polarity, power-path copper, GND return distances, antenna keepout and In1 plane, exposed-pad vias, RF net lengths.
 - `scripts/fab.py` - JLC outputs (below).
+- `scripts/release.py` - archives an approved order into `released/YYYY-MM-DD_HHMM/` (see below).
 - `scripts/gen.py`, `scripts/symlib.py` - KiCad 10 schematic writer (seeded UUIDs, byte-identical output) and symbol library reader.
 - `scripts/check_jlc_bom.py` - optional: checks every LCSC number in `build/jlc/BOM_JLC.csv` against the live JLC site.
 - `scripts/view.sh` - renders the top copper and silk to `build/pcb.svg.png`.
@@ -33,7 +34,9 @@ Requirements: KiCad 10 at `/Applications/KiCad/KiCad.app` (its bundled Python ru
 - `BOM_JLC.csv` / `.xlsx`, `CPL_JLC.csv` - assembly files. `BOM_HAND_ASSEMBLY.csv` - J2, J3, J4, J5, hand soldered after assembly.
 - `TPMS_Board_layers.pdf`, `TPMS_Board_schematic.pdf` - review only.
 
-At "Confirm Parts Placement" check every polarised part in JLC's 3D view. Part rotations are not corrected by default; record any fix in `CPL_ROT` in `constraints.py` and every rebuild keeps it.
+At "Confirm Parts Placement" check every polarised part in JLC's 3D view. Part rotations and positions that JLC's models need corrected are in `CPL_ROT` and `CPL_SHIFT` in `constraints.py`; every rebuild keeps them.
+
+Once an order is approved, run `python3 scripts/release.py "JLC order number"`. It re-checks the board with `verify.py` (and refuses if the scripts changed after the board was built), then copies the uploaded files, the KiCad board and schematic, and a `MANIFEST.txt` into `released/YYYY-MM-DD_HHMM/`. Commit that folder with your git tool; `--dry-run` shows what it would do. Later builds warn when the placement differs from the newest release.
 The RF traces assume the 0.2104 mm prepreg of that stackup (0.38 mm is about 47 ohm).
 
 ## Reviewing the board by image

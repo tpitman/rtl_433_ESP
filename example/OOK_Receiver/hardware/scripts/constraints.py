@@ -30,9 +30,14 @@ FAB = {
 }
 SILK_MIN = 1.0, 0.15    # JLC minimum silk text height and stroke width, mm
 
-# CPL rotation corrections for JLC: footprint-name regex -> degrees added to KiCad's rotation. Empty on purpose: add an entry only after JLC's 3D view shows
-# a part turned wrong (the community Fabrication-Toolkit table suggests +90 for ^QFN- and +180 for ^SOT-23, but it is incomplete and unverified for these parts).
-CPL_ROT = {}
+# CPL corrections for JLC, found by comparing JLC's placement viewer with our pads (2026-10-26). Add an entry only after the viewer shows a part wrong.
+# CPL_ROT: footprint-name regex -> degrees added to KiCad's rotation. SOT-23 turned 180; the SOT-23-5/-6 and HSOP-8 bodies were a clockwise quarter turn off
+# (270 assumes JLC counts positive rotation counter-clockwise; if the viewer then shows them 180 off, use 90).
+CPL_ROT = {"^SOT-23$": 180, "^SOT-23-[56]$": 270, "HSOP-8": 270}
+# CPL_SHIFT: footprint-name regex -> (dx, dy) mm in the board's x-right, y-down frame, rotation 0 parts only. JLC's origin for the ESP32-S3 module is the centre of its
+# pad array, 3.77 mm below KiCad's footprint origin, so its placement point moves down by that much. J1: the viewer shows JLC's contact tails about 1.4 mm further toward
+# the mating face than our pads (measured from pixels, +-0.3 mm), so its placement point moves 1.4 mm toward the board interior.
+CPL_SHIFT = {"^ESP32-S3-WROOM-1$": (0.0, 3.77), "^USB_C_Receptacle_HRO_TYPE-C-31-M-12$": (0.0, -1.4)}
 RISE_C = 10             # continuous rise allowed at the nominal current
 RISE_FAULT_C = 40       # rise allowed at the fault/limit current, which is transient (PTC fuse, charger current limit)
 
@@ -44,7 +49,7 @@ GND_TIES = (("U1", ("16", "19"), "21"),)                                # CC1101
 # The power class is 0.30 mm but these pads are 0.26 mm tall, and the router would not join them.
 PAD_BARS = [
     ("U3", ("10", "11"), 0.25),                                  # BQ24072 SYS output pins
-    ("J1", ("A4", "B9"), 0.30), ("J1", ("A9", "B4"), 0.30),      # USB-C VBUS: A4 sits on B9 and A9 on B4 (same position), so each stacked pair gets a stub
+    ("J1", ("A4", "B9"), 0.30), ("J1", ("A9", "B4"), 0.30),      # USB-C VBUS: A4 sits on B9 and A9 on B4 (same position), so each stacked pair gets a stub toward the board interior
 ]
 
 # GND vias placed inside exposed pads before routing: ref -> (pad, offset mm of the corner vias, centre via too). The CC1101 datasheet (7.8) asks for several vias
@@ -52,7 +57,7 @@ PAD_BARS = [
 EP_VIAS = {"U1": ("21", 0.6, True)}
 
 # Fixed fan-out for the interleaved USB-C data pads (row order D+ D- D+ D- at 0.5 mm pitch, so the two D+ pads cannot be joined on F.Cu):
-# each pad gets a 0.15 mm stub straight toward the footprint centre ending in a via, D+ at one distance and D- at another so the vias stagger.
+# each pad gets a 0.15 mm stub straight toward the board interior ending in a via, D+ at one distance and D- at another so the vias stagger.
 PAD_ESCAPES = [
     ("J1", ("B6", "A6"), 0.75),   # D+ vias 0.75 mm past the pad end
     ("J1", ("A7", "B7"), 1.65),   # D- vias 1.65 mm past the pad end
@@ -62,7 +67,7 @@ PAD_ESCAPES = [
 # (one BUCK_COMP track came out 1.9 um short). MIN_TRACK is our own floor, above the JLC 4-layer minimum of 0.09 mm; the router only goes below
 # the 0.15-0.20 mm class width for a short pin exit between fine-pitch pads (USBLC6 U6 pad 1).
 DRC_CLEARANCE = 0.15
-ROUTER_CLEARANCE = 0.16
+ROUTER_CLEARANCE = 0.17
 MIN_TRACK = 0.11
 
 # Routing channels (x0, y0, x1, y1 in mm): placement keeps parts out of them. Add one only for a net the router was shown to lose.

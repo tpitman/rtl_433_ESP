@@ -254,6 +254,7 @@ def natkey(r):
     return (r[0], int(re.sub(r"\D", "", r) or 0))
 
 def group(refs_ok):
+    # One line per LCSC number: JLC's BOM tool leaves duplicate part numbers on separate lines unmatched with qty 0.
     g = {}
     for ref, val, fp, lcsc in s.bom:
         if not refs_ok(ref):
@@ -261,8 +262,15 @@ def group(refs_ok):
         assert lcsc or ref.startswith("TP"), "missing LCSC: " + ref
         if not lcsc:
             continue
-        g.setdefault((clean(val), fp.split(":")[-1].replace("_Metric", ""), lcsc), []).append(ref)
-    return [[k[0], ", ".join(sorted(v, key=natkey)), k[1], k[2]] for k, v in sorted(g.items(), key=lambda kv: natkey(kv[1][0]) if False else (kv[0][2]))]
+        g.setdefault(lcsc, []).append((ref, clean(val), fp.split(":")[-1].replace("_Metric", "")))
+    rows = []
+    for lcsc, items in sorted(g.items()):
+        fps = {i[2] for i in items}
+        assert len(fps) == 1, "%s has several footprints: %s" % (lcsc, sorted(fps))
+        vals = [i[1] for i in items]
+        comment = sorted(set(vals), key=lambda v: (-vals.count(v), len(v), v))[0]   # most used value text, then the shortest
+        rows.append([comment, ", ".join(sorted((i[0] for i in items), key=natkey)), fps.pop(), lcsc])
+    return rows
 
 JLC = os.path.join(gen.OUT, "jlc")
 os.makedirs(JLC, exist_ok=True)

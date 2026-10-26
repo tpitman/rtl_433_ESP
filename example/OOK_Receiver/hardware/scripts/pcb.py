@@ -182,7 +182,7 @@ def place(board):
     put("J2", W / 2, H - 4.9, edge_ok=True)      # SMA, bottom edge centre
     put("U1", W / 2, U1Y, -90)                   # CC1101, RF pins face the SMA
     put("J3", 10.5, H - 6.0, 0, edge_ok=True)     # 12 V in, left edge
-    put("J1", W - 12.0, H - 5.1, 180, edge_ok=True)  # USB-C, bottom edge right
+    put("J1", W - 12.0, H - 3.65, 0, edge_ok=True)  # USB-C, bottom edge right: at rotation 0 the mating face is on +y, so it sits flush with the edge and the contact tails face the board
     put("J4", W - 2.0, 26.0, 270, edge_ok=True)  # battery, right edge
     put("J5", 2.0, 28.0, 90, edge_ok=True)       # power switch, left edge
     put("Q1", 9.0, 36.0)
@@ -248,7 +248,12 @@ def place(board):
         near(r, x12, y12, 90)
     group("U3", ["C10", "C11", "C12", "C13", "R12", "R13", "R14", "R15", "R16", "R18", "D5", "D3", "Q2"])
     group("U3", ["Q3", "C40", "R25", "R26", "R27", "Q5"])   # power switch: SYS is a net of the charger, so keep Q3 and its parts beside it, not last
-    group("J1", ["D6", "C9", "R10", "R11"])
+    ax, ay = P.pad("J1", "A4")   # VBUS pad: the TVS-side parts sit beside the signal pads, not beside the connector body
+    for r in ("D6", "C9"):
+        near(r, ax, ay - 1.5)
+    cx, cy = P.pad("J1", "A5")   # CC1 pad: its 5.1k pull-down
+    for r in ("R10", "R11"):
+        near(r, cx, cy - 1.5)
     group("Q3", ["Q4", "C14", "R19", "R20"])   # Q4 shares SW_G with Q3 and Q5 and sits on VBAT beside the charger; at J4 it stretched SW_G over 37 mm
     # --- UI ------------------------------------------------------------------------
     for r, x, y in (("LED1", 14.0, 23.0), ("LED2", 14.0, 20.0)):
@@ -527,7 +532,7 @@ def plan_pad_vias(board, clr=0.25, skip_within=0.0, only=None):
 
 
 def pad_bars(board):
-    """Join same-net pads of fine-pitch parts with short fixed tracks (constraints.PAD_BARS). Stacked pads (same centre) get a 0.4 mm stub toward the footprint centre."""
+    """Join same-net pads of fine-pitch parts with short fixed tracks (constraints.PAD_BARS). Stacked pads (same centre) get a 0.4 mm stub toward the board interior."""
     for ref, pins, w in K.PAD_BARS:
         f = board.FindFootprintByReference(ref)
         pads = [p for p in f.Pads() if p.GetNumber() in pins]
@@ -535,7 +540,7 @@ def pad_bars(board):
             t = pcbnew.PCB_TRACK(board)
             t.SetStart(a.GetPosition())
             if abs(a.GetX() - c.GetX()) + abs(a.GetY() - c.GetY()) < mm(0.01):
-                step = mm(0.4) if f.GetPosition().y > a.GetY() else -mm(0.4)
+                step = -mm(0.4) if a.GetY() > mm(H) // 2 else mm(0.4)   # toward the board interior
                 t.SetEnd(pcbnew.VECTOR2I(a.GetX(), a.GetY() + step))
             else:
                 t.SetEnd(c.GetPosition())
@@ -561,13 +566,13 @@ def ep_vias(board):
 
 
 def pad_escapes(board):
-    """Fixed stub plus via on each pad of constraints.PAD_ESCAPES, running toward the footprint centre."""
+    """Fixed stub plus via on each pad of constraints.PAD_ESCAPES, running toward the board interior."""
     for ref, pins, dist in K.PAD_ESCAPES:
         f = board.FindFootprintByReference(ref)
         for p in f.Pads():
             if p.GetNumber() not in pins:
                 continue
-            sign = -1 if f.GetPosition().y < p.GetY() else 1
+            sign = -1 if p.GetY() > mm(H) // 2 else 1   # toward the board interior
             y_end = p.GetY() + sign * (p.GetBoundingBox().GetHeight() // 2 + mm(dist))
             t = pcbnew.PCB_TRACK(board)
             t.SetStart(p.GetPosition())

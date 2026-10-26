@@ -66,7 +66,7 @@ Do not fix the board by hand or after the router: change `constraints.py` or the
 - pcbnew overwrites the `.kicad_pro` rules on save, so `patch_rules()` runs after the final save.
   It sets `min_through_hole_diameter` to 0.2 for the 0.25 mm vias.
 - The U7 library footprint has a huge keepout and courtyard. `antenna_keepout()` replaces both.
-- J1 pads are 0.03 mm from the edge by design. J1 is moved 0.3 mm inward to meet the edge rule.
+- J1 (USB-C) FIXED 2026-10-26: it had been placed at rotation 180 with its contact tails at the bottom edge, so the mating opening faced INTO the board (found from the JLC placement viewer). The HRO footprint has its mating face on +y at rotation 0, so J1 is now at rotation 0, centre y = H - 3.65 (front flush with the edge), contact tails facing the board. The earlier note here ("pads 0.03 mm from the edge by design") was wrong. Pad stubs and USB escapes now run toward the board interior (`pad_bars`, `pad_escapes`).
 
 ## Update 2026-10-22 (read this first; the section below is from the day before)
 - FOUND AND FIXED a schematic bug: in `design.py`, `two(..., a, b)` puts `a` on pin 1, and pin 1 is the CATHODE on KiCad's D_Schottky and LED.
@@ -107,9 +107,16 @@ Reached with `./build_all.sh` from scratch, no hand fixes after the router. Ever
   the board file and `.gbrjob` (stackup block written by `write_stackup()` in `pcb.py`, values in `constraints.FAB`, taken from jlcpcb.com/impedance), and bottom silk text (`fab_marks()`; also a `JLCJLCJLCJLC` order-number placeholder).
   JLC's page lists its "no requirement" 4-layer 1.6 mm build with the same layers as JLC04161H-7628, but still select it.
 - Surface finish is set to ENIG in `FAB` (my default for the 0.5 mm pitch QFN/LGA parts); change it there if wanted.
-- NOT corrected by default: CPL rotations. KiCad and JLC conventions differ for some packages; check orientation in JLC's 3D view at "Confirm Parts Placement" (list in `ORDER.txt`). Record any fix in `constraints.CPL_ROT` (footprint regex -> degrees) and every rebuild applies it. It is empty; the community Fabrication-Toolkit table suggests +90 for QFN and +180 for SOT-23 but I could not get a complete or verified list.
+- CPL corrections for JLC (`constraints.CPL_ROT`, `CPL_SHIFT`, applied by `fab.py`), from comparing JLC's placement viewer with our pads: SOT-23 (Q2 to Q5) +180; SOT-23-5/-6 (U5, U6) and HSOP-8 (U4) +270, a clockwise quarter turn, sign assumed (use 90 if the viewer shows them 180 off); the ESP32 module's placement point moves 3.77 mm down (JLC's origin is the centre of the pad array).
+  Checked fine in the viewer (owner, 2026-10-26, second pass after the corrections): U4, U5, U6 (270 is the right sign), Q2 to Q5, all diodes (cathode left), LEDs (cathode left for LED1/LED2, down for LED3), Y1, L1, U1 to U3, the ESP32 alignment. SW1/SW2: the datasheet pairs the legs horizontally in the viewer's orientation, which matches our footprint (top pair EN or BOOT, bottom pair GND). J1: after the flip the viewer showed JLC's contact tails about 1.4 mm too far toward the mating face, so `CPL_SHIFT` moves J1's placement point 1.4 mm toward the interior (CPL y = -59.95; pixel estimate, +-0.3 mm). The model's mating face may then sit slightly beyond or short of the board edge; check against the HRO drawing if the enclosure needs it flush.
 - Router clearance margin now also applies to the power and GND classes (0.16 mm); it fixed a 1.9 um clearance miss at L1 pad 1 that came back after the router result shifted.
 - RF microstrip: 0.38 mm over 0.2104 mm prepreg is about 47 ohm by the IPC-2141 formula (mask ignored), not 50.
+
+- Router result is NOT reproducible between clean builds: placement and the CPL come out identical, but Freerouting's tracks and vias differ run to run (each result still passes the gate). Likely cause: its optimizer runs on many threads (not proven; `-mt 1` untested).
+  Approved orders are archived with `python3 scripts/release.py "JLC order number"` into `hardware/released/YYYY-MM-DD_HHMM/` (the uploaded files, the board source, `MANIFEST.txt`; commit it with your own git tool). It refuses to run if design.py, pcb.py, gen.py or symlib.py changed after the board was built, or if the board does not pass `verify.py`; `--dry-run` shows what it would write. Nothing has been released yet (the earlier v1 set had the USB connector facing inward and was deleted).
+  `fab.py` compares KiCad's raw placement (`placement_raw.csv`, before the CPL corrections) with the newest `released/*/placement_raw.csv` and prints a WARNING when it differs, meaning the board changed since the last order and the released Gerbers no longer match. With no release yet it says nothing.
+  A rebuild with identical placement only changes tracks and vias; the released Gerbers stay valid for the same BOM and CPL.
+- BOM lines are now grouped by LCSC number only (`group()` in `design.py`): JLC's BOM tool left a second line with the same part number unmatched with qty 0 (100nF, the yellow LEDs, the two switches). 50 lines, 99 parts; hand-assembly BOM 3 lines.
 
 ## Where we stopped (2026-10-21, end of session) - superseded by the update above
 - Scripts are at the last good state: `design.py`, `pcb.py`, `build_all.sh` were reset at 15:36 after an interrupted LED3 move. `constraints.py` and `verify.py` are unchanged from the good run.

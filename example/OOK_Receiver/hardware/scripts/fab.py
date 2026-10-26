@@ -49,24 +49,51 @@ def rows_in(path):
 
 
 def make_cpl(refs):
+    """Write CPL_JLC.csv (with constraints.CPL_ROT and CPL_SHIFT applied) and placement_raw.csv (KiCad's positions, used to compare with released sets)."""
     raw = os.path.join(OUT, "pos_raw.csv")
     run("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "-o", raw, PCB)
     keep = set(refs)
-    rows = []
+    rows, plain = [], []
     for r in rows_in(raw):
         if r["Ref"] in keep:
+            x, y, rot = float(r["PosX"]), float(r["PosY"]), float(r["Rot"])
+            side = "Top" if r["Side"] == "top" else "Bottom"
+            plain.append([r["Ref"], "%.4f" % x, "%.4f" % y, side, "%g" % (rot % 360)])
             fix = sum(d for pat, d in K.CPL_ROT.items() if re.search(pat, r["Package"]))
-            rows.append([r["Ref"], "%.4f" % float(r["PosX"]), "%.4f" % float(r["PosY"]),
-                         "Top" if r["Side"] == "top" else "Bottom", "%g" % ((float(r["Rot"]) + fix) % 360)])
+            for pat, (dx, dy) in K.CPL_SHIFT.items():
+                if re.search(pat, r["Package"]):
+                    assert rot % 360 == 0 and side == "Top", "%s: CPL_SHIFT is only defined for rotation 0 on the top side" % r["Ref"]
+                    x, y = x + dx, y - dy   # the CPL's y axis points up, the board's down
+            rows.append([r["Ref"], "%.4f" % x, "%.4f" % y, side, "%g" % ((rot + fix) % 360)])
     os.remove(raw)
     missing = keep - {r[0] for r in rows}
     assert not missing, "BOM parts with no placement: %s" % sorted(missing)
-    rows.sort(key=lambda r: (re.sub(r"\d", "", r[0]), int(re.sub(r"\D", "", r[0]) or 0)))
-    with open(os.path.join(OUT, "CPL_JLC.csv"), "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
-        w.writerows(rows)
-    return rows
+    order = lambda r: (re.sub(r"\d", "", r[0]), int(re.sub(r"\D", "", r[0]) or 0))
+    rows.sort(key=order)
+    plain.sort(key=order)
+    for name, data in (("CPL_JLC.csv", rows), ("placement_raw.csv", plain)):
+        with open(os.path.join(OUT, name), "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+            w.writerows(data)
+    return plain
+
+
+def check_released(rows):
+    """Warn when KiCad's placement differs from the newest set in hardware/released/ (its placement_raw.csv, else its CPL): the uploaded Gerbers would no longer match."""
+    sets = sorted(glob.glob(os.path.join(HERE, "..", "released", "*", "CPL_JLC.csv")))
+    if not sets:
+        return
+    ref = os.path.join(os.path.dirname(sets[-1]), "placement_raw.csv")
+    ref = ref if os.path.exists(ref) else sets[-1]
+    with open(ref) as fh:
+        old = {tuple(r) for r in list(csv.reader(fh))[1:]}
+    diff = old ^ {tuple(r) for r in rows}
+    if diff:
+        print("WARNING: placement differs from %s (%d lines). The released Gerbers no longer match; regenerate, re-upload and release a new set." %
+              (os.path.relpath(os.path.dirname(sets[-1]), os.path.join(HERE, "..")), len(diff)))
+    else:
+        print("placement identical to the released set %s" % os.path.basename(os.path.dirname(sets[-1])))
 
 
 def order_text(w_mm, h_mm, n_cpl, hand):
@@ -137,6 +164,7 @@ def main():
     for name in ("BOM_JLC.csv", "BOM_JLC.xlsx", "BOM_HAND_ASSEMBLY.csv"):
         shutil.copy(os.path.join(BUILD, "jlc", name), OUT)
     cpl = make_cpl(bom_refs("BOM_JLC.csv"))
+    check_released(cpl)
     run("pcb", "export", "pdf", "--mode-multipage", "-o", os.path.join(OUT, "TPMS_Board_layers.pdf"), "--layers",
         "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Silkscreen,B.Silkscreen,Edge.Cuts", "--black-and-white", PCB)
     run("sch", "export", "pdf", "-o", os.path.join(OUT, "TPMS_Board_schematic.pdf"), os.path.join(BUILD, "TPMS_Board.kicad_sch"))
