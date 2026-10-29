@@ -51,6 +51,14 @@ const char* bleCharacteristicUUID = "e5e84351-ffd5-4b15-ba12-024b7e65ed06";
 const char* bleBatteryCharacteristicUUID = "e5e84352-ffd5-4b15-ba12-024b7e65ed06";
 const char* bleAccelerometerCharacteristicUUID = "e5e84353-ffd5-4b15-ba12-024b7e65ed06";
 
+// Standard Device Information service and its Firmware Revision String characteristic.
+const char* bleDeviceInfoServiceUUID = "180A";
+const char* bleFirmwareRevisionCharacteristicUUID = "2A26";
+
+#ifndef FIRMWARE_VERSION
+#  define FIRMWARE_VERSION "1.0.0"
+#endif
+
 #ifndef STATUS_LED_GPIO
 CRGB leds[NUM_LEDS];
 #endif
@@ -426,6 +434,11 @@ void setup() {
   NimBLECharacteristic* pAccelerometerCharacteristic = pService->createCharacteristic(bleAccelerometerCharacteristicUUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
   pAccelerometerCharacteristic->setCallbacks(&chrCallbacks);
   pService->start();
+
+  NimBLEService* pDeviceInfoService = pBLEServer->createService(bleDeviceInfoServiceUUID);
+  NimBLECharacteristic* pFirmwareRevisionCharacteristic = pDeviceInfoService->createCharacteristic(bleFirmwareRevisionCharacteristicUUID, NIMBLE_PROPERTY::READ);
+  pFirmwareRevisionCharacteristic->setValue(FIRMWARE_VERSION);
+  pDeviceInfoService->start();
 
   /** Create an advertising instance and add the services to the advertised data */
   NimBLEAdvertising* pAdvertising = NimBLEDevice::getAdvertising();
