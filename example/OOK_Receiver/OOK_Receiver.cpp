@@ -95,6 +95,21 @@ void saveConfiguration() {
   }
 }
 
+// Forgets every stored sensor position, in memory and in flash.
+void clearConfiguration() {
+  for (int i = 0; i < 4; i++) {
+    sensorLocations[i] = "";
+  }
+
+  if (!preferences.begin("tpms-config", false)) {
+    Serial.println("Failed to open preferences for clearing");
+    return;
+  }
+  preferences.clear();
+  preferences.end();
+  Serial.println("Configuration cleared");
+}
+
 void loadConfiguration() {
   if (!preferences.begin("tpms-config", true)) {
     Serial.println("Failed to open preferences for reading - using defaults");
@@ -191,6 +206,13 @@ class CharacteristicCallbacks : public NimBLECharacteristicCallbacks {
 
     if (uuid == bleCharacteristicUUID) {
       String value = pCharacteristic->getValue().c_str();
+
+      // The app sends this to reset the device's stored configuration.
+      if (value == "RESET") {
+        clearConfiguration();
+        return;
+      }
+
       int delimterPos = value.indexOf('|');
       if (delimterPos != -1) {
         String stringPart = value.substring(0, delimterPos);
