@@ -11,6 +11,8 @@
 #include <esp_sleep.h>
 #include <nvs_flash.h>
 #include <esp_system.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
 #include <rtl_433_ESP.h>
 
 #include <algorithm>
@@ -63,7 +65,10 @@ const char* bleFirmwareRevisionCharacteristicUUID = "2A26";
 CRGB leds[NUM_LEDS];
 #endif
 
-String sensorLocations[4];
+#define MAX_SENSORS          8
+#define MAX_SENSOR_ID_LENGTH 16
+
+String sensorLocations[MAX_SENSORS];
 
 uint32_t _milliVolts = 0;
 
@@ -75,29 +80,57 @@ static Preferences preferences;
 
 static bool subscribedToAccelerometer = false;
 static volatile bool batteryUpdatePending = false; // set by onSubscribe (BLE task), sent from loop()
+
+// The BLE task writes the sensor list and the loop task reads it, so every access takes this.
+static SemaphoreHandle_t configMutex;
+
+class ConfigLock {
+ public:
+  ConfigLock() { xSemaphoreTake(configMutex, portMAX_DELAY); }
+  ~ConfigLock() { xSemaphoreGive(configMutex); }
+};
+
 // Configuration storage functions
-void saveConfiguration() {
+static void sensorKey(int slot, char* key, size_t size) {
+  snprintf(key, size, "sensor-%d", slot + 1);
+}
+
+// Sets one slot, in memory and in flash; an empty id clears it.
+void setSensorLocation(int slot, const String& id) {
+  ConfigLock lock;
+  sensorLocations[slot] = id;
+
+  char key[16];
+  sensorKey(slot, key, sizeof(key));
+
   if (!preferences.begin("tpms-config", false)) {
     Serial.println("Failed to open preferences for writing");
     return;
   }
-  preferences.putString("sensor-1", sensorLocations[0]);
-  preferences.putString("sensor-2", sensorLocations[1]);
-  preferences.putString("sensor-3", sensorLocations[2]);
-  preferences.putString("sensor-4", sensorLocations[3]);
+  if (id.length() > 0) {
+    preferences.putString(key, id);
+  } else {
+    preferences.remove(key);
+  }
   preferences.end();
-  Serial.println("Configuration saved:");
-  for (int i = 0; i < 4; i++) {
-    if (sensorLocations[i] != NULL && sensorLocations[i].length() > 0) {
-      Serial.print(i);
-      Serial.println(" - " + sensorLocations[i]);
+  Serial.printf("Sensor slot %d set to \"%s\"\n", slot, id.c_str());
+}
+
+// Index of the slot holding this id, or -1.
+int findSensorPosition(const String& id) {
+  ConfigLock lock;
+  for (int i = 0; i < MAX_SENSORS; i++) {
+    if (sensorLocations[i].length() > 0 && sensorLocations[i] == id) {
+      return i;
     }
   }
+  return -1;
 }
 
 // Forgets every stored sensor position, in memory and in flash.
 void clearConfiguration() {
-  for (int i = 0; i < 4; i++) {
+  ConfigLock lock;
+  for (int i = 0; i < MAX_SENSORS; i++) {
     sensorLocations[i] = "";
   }
 
@@ -111,23 +144,23 @@ void clearConfiguration() {
 }
 
 void loadConfiguration() {
+  ConfigLock lock;
   if (!preferences.begin("tpms-config", true)) {
     Serial.println("Failed to open preferences for reading - using defaults");
-    // Initialize with default values
-    sensorLocations[0] = "";
-    sensorLocations[1] = "";
-    sensorLocations[2] = "";
-    sensorLocations[3] = "";
+    for (int i = 0; i < MAX_SENSORS; i++) {
+      sensorLocations[i] = "";
+    }
     return;
   }
-  sensorLocations[0] = preferences.getString("sensor-1", "");
-  sensorLocations[1] = preferences.getString("sensor-2", "");
-  sensorLocations[2] = preferences.getString("sensor-3", "");
-  sensorLocations[3] = preferences.getString("sensor-4", "");
+  for (int i = 0; i < MAX_SENSORS; i++) {
+    char key[16];
+    sensorKey(i, key, sizeof(key));
+    sensorLocations[i] = preferences.getString(key, "");
+  }
   preferences.end();
   Serial.println("Configuration loaded");
-  for (int i = 0; i < 4; i++) {
-    if (sensorLocations[i] != NULL && sensorLocations[i].length() > 0) {
+  for (int i = 0; i < MAX_SENSORS; i++) {
+    if (sensorLocations[i].length() > 0) {
       Serial.print(i);
       Serial.println(" - " + sensorLocations[i]);
     }
@@ -214,19 +247,35 @@ class CharacteristicCallbacks : public NimBLECharacteristicCallbacks {
       }
 
       int delimterPos = value.indexOf('|');
-      if (delimterPos != -1) {
-        String stringPart = value.substring(0, delimterPos);
-        String intPart = value.substring(delimterPos + 1);
-        int integerValue = intPart.toInt();
+      if (delimterPos == -1) {
+        Serial.println("Ignored write: no slot");
+        return;
+      }
 
-        Serial.println("String part: " + stringPart);
-        Serial.println("Integer part: " + String(integerValue));
+      // "id|slot" stores a sensor id in a slot; an empty id clears the slot.
+      String stringPart = value.substring(0, delimterPos);
+      String intPart = value.substring(delimterPos + 1);
 
-        if (integerValue >= 0 && integerValue <= 3 && stringPart.length() > 0) {
-          sensorLocations[integerValue] = stringPart;
-          saveConfiguration();
+      bool slotIsNumber = intPart.length() > 0;
+      for (unsigned int i = 0; i < intPart.length(); i++) {
+        if (!isDigit(intPart[i])) {
+          slotIsNumber = false;
         }
       }
+
+      int integerValue = slotIsNumber ? intPart.toInt() : -1;
+
+      if (integerValue < 0 || integerValue >= MAX_SENSORS) {
+        Serial.println("Ignored write: bad slot " + intPart);
+        return;
+      }
+
+      if (stringPart.length() > MAX_SENSOR_ID_LENGTH) {
+        Serial.println("Ignored write: id too long");
+        return;
+      }
+
+      setSensorLocation(integerValue, stringPart);
     }
   }
 
@@ -370,7 +419,15 @@ void rtl_433_Callback(char* message) {
     if (pService) {
       NimBLECharacteristic* pCharacteristic = pService->getCharacteristic(bleCharacteristicUUID);
       if (pCharacteristic) {
-        const char* id = jsonDocument["id"];
+        // Some decoders report the id as a number; a reading without a usable id can't be attributed to a sensor.
+        if (jsonDocument["id"].isNull()) {
+          return;
+        }
+        String id = jsonDocument["id"].as<String>();
+        if (id.length() == 0 || id.length() > MAX_SENSOR_ID_LENGTH) {
+          return;
+        }
+
         float pressure = jsonDocument["pressure_PSI"];
         int temperature = jsonDocument["temperature_F"];
         int rssi = jsonDocument["rssi"];
@@ -378,17 +435,10 @@ void rtl_433_Callback(char* message) {
         // Round pressure to nearest integer
         int pressureRounded = round(pressure);
 
-        int position = -1;
-        for (int i = 0; i < 4; i++) {
-          if (sensorLocations[i] != NULL && sensorLocations[i] == String(id)) {
-            position = i;
-            break;
-          }
-        }
+        int position = findSensorPosition(id);
 
-        char buffer[50];
-        memset(buffer, 0, sizeof(buffer));
-        sprintf(buffer, "%s|%d|%d|%d|%d", id, pressureRounded, temperature, rssi, position);
+        char buffer[64];
+        snprintf(buffer, sizeof(buffer), "%s|%d|%d|%d|%d", id.c_str(), pressureRounded, temperature, rssi, position);
         Serial.println(buffer);
         pCharacteristic->setValue(buffer);
         pCharacteristic->notify();
@@ -399,6 +449,8 @@ void rtl_433_Callback(char* message) {
 
 void setup() {
   Serial.begin(921600);
+
+  configMutex = xSemaphoreCreateMutex();
 
   // Initialize NVS
   esp_err_t ret = nvs_flash_init();
