@@ -150,6 +150,7 @@ Reached with `./build_all.sh` from scratch, no hand fixes after the router. Ever
    GPIO map (design.py module pin -> GPIO): CC1101 CS 10, MOSI 11, SCK 12, MISO 13, GDO0 4, GDO2 6; LIS3DH CS 9, INT1 5; CHG_CE 7, CHG_N 8, PGOOD_N 15, LED1 16, LED2 17, VBAT_SENSE 1, BOOT 0, USB D- 19, D+ 20, UART0 43/44.
    Earlier notes said the battery was on GPIO39; that is module pin 32, which is NC. Still to check on the first build: the `esp32-s3-devkitc-1` board definition's flash size (the module has 8 MB) and that FastLED, NimBLE and RadioLib compile on the S3.
    Not wired in firmware yet: CHG_N, PGOOD_N and LED1 (charging and power-good status).
+   The S3 env ignores FastLED (`lib_ignore`, and the include is guarded by `STATUS_LED_GPIO`); FastLED is pinned to 3.10.1 because `^3.9.20` resolved to 3.10.8 (~4000 files) for the S3 env, which made PlatformIO's IDE metadata step very slow. The ESP32-S3 only powers up with the J5 switch closed, even over USB.
 8. Datasheet checks (ESP32-S3-WROOM-1 v1.8 is now in `TPMS/esp32/`):
    - Done 2026-10-26, ESP32-S3: input limit is VDD + 0.3 V, so a pin driven while the module is unpowered conducts through its protection diode. All pull-ups on ESP32 nets (R17, R18, R21) go to +3V3 and Q5 clamps +3V3 when OFF, so there is no backfeed path. Strapping pins are fine: IO0 (BOOT) has the internal pull-up, IO45 and IO46 are NC with internal pull-downs (3.3 V flash, SPI boot), IO3 is NC. EN uses the recommended 10k and 1uF. N8 has no PSRAM, so IO35 to IO37 are free.
    - BQ24072 BAT leakage with no input (skipped by owner).

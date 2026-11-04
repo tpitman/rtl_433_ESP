@@ -5,7 +5,9 @@
 
 #include <ArduinoJson.h>
 #include <ArduinoLog.h>
-#include <FastLED.h>
+#ifndef STATUS_LED_GPIO
+#  include <FastLED.h>
+#endif
 #include <NimBLEDevice.h>
 #include <Preferences.h>
 #include <esp_sleep.h>
