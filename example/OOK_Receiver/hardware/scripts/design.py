@@ -104,7 +104,7 @@ R(f3, "R10", "5.1k", "CC1", "GND")
 R(f3, "R11", "5.1k", "CC2", "GND")
 C(f3, "C9", "4.7uF", "VBUS", "GND", C8)
 two(f3, "Device", "D_Schottky", "D5", "SS210 (buck OR)", "VIN_CHG", "BUCK_5V", "Diode_SMD:D_SMA", "C14996")
-two(f3, "Device", "D_Schottky", "D6", "SS210 (USB OR)", "VIN_CHG", "VBUS", "Diode_SMD:D_SMA", "C14996")
+two(f3, "Device", "D_Schottky", "D6", "SS34 (USB OR, low Vf)", "VIN_CHG", "VBUS", "Diode_SMD:D_SMA", "C8678")
 two(f3, "Device", "D_TVS", "D3", "P6SMB6.8CA", "VIN_CHG", "GND", "Diode_SMD:D_SMB", "C78395")
 C(f3, "C10", "10uF", "VIN_CHG", "GND", C8)
 

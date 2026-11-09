@@ -1,0 +1,48 @@
+TPMS BOARD: JLCPCB ORDER SHEET   (generated 2026-10-26 15:09 by fab.py, do not edit by hand)
+Gate: verify.py reported 0 FAIL for this board.
+
+1. PCB (upload TPMS_Board_gerbers.zip)
+   Base material      FR-4
+   Layers             4
+   Dimensions         52.0 x 65.0 mm (single board, no panel)
+   PCB thickness      1.6 mm
+   Outer / inner Cu   1 oz / 0.5 oz
+   Surface finish     ENIG
+   IMPEDANCE CONTROL  YES. Select stackup JLC04161H-7628. This is the only place the stackup is chosen: the
+                      files cannot carry it. Check the order page shows JLC04161H-7628 before paying.
+   Layer sequence     L1 F.Cu signal, L2 In1.Cu solid GND plane, L3 In2.Cu signal, L4 B.Cu signal
+   Silkscreen         The bottom silk carries the stackup name; the text JLCJLCJLCJLC marks where
+                      JLC may put its order number (tick "specify a location" if offered).
+   Everything else    default (green mask, 1 pc per board)
+
+   Stackup (JLC04161H-7628, from jlcpcb.com/impedance)
+     F.Cu     0.035 mm Cu
+     prepreg  7628 x 1, 0.2104 mm, er 4.4
+     In1.Cu   0.0152 mm Cu
+     core     1.065 mm, er 4.6
+     In2.Cu   0.0152 mm Cu
+     prepreg  7628 x 1, 0.2104 mm, er 4.4
+     B.Cu     0.035 mm Cu
+
+   Impedance requirement
+     The CC1101 matching network and the SMA feed are single-ended microstrip on F.Cu over In1.Cu.
+     Target 50 ohm, trace width 0.38 mm. IPC-2141 estimate for this stackup: about 47 ohm (mask ignored).
+     Ask JLC to confirm or adjust the width; the RF layout assumes 0.38 mm, so keep any change small.
+   USB data lines (/USB_DP_C, /USB_DN_C, /USB_DP, /USB_DN) are full speed and are not impedance controlled.
+
+2. ASSEMBLY (BOM_JLC.csv, CPL_JLC.csv; top side only)
+   99 unique placements in CPL_JLC.csv. Not placed by JLC, hand soldered afterwards: J2, J3, J4, J5
+   (see BOM_HAND_ASSEMBLY.csv). Test points TP1 to TP5 have no part number and are bare pads.
+   At "Confirm Parts Placement", CHECK THE ORIENTATION OF EVERY POLARISED PART AGAINST THE 3D VIEW.
+   KiCad and JLC rotation conventions differ for some packages. Corrections live in constraints.CPL_ROT ({'^SOT-23$': 180, '^SOT-23-[56]$': 270, 'HSOP-8': 270}) and are applied
+   to CPL_JLC.csv; nothing is corrected unless it was listed there after a check in JLC's 3D view. Parts to check:
+     U1 CC1101 (QFN)   U2 LIS3DH (LGA)   U3 BQ24072 (QFN)   U4 TPS54360B (HSOP)   U5 RT9080 (SOT-23-5)
+     U6 USBLC6 (SOT-23-6)   U7 ESP32-S3 module   Q1..Q5   D1 to D6   LED1 to LED3   Y1 (pin 1 marker)
+     L1   J1 USB-C
+   Fix any wrong rotation in the JLC editor, then add it to constraints.CPL_ROT so every rebuild keeps it.
+
+3. FILES
+   Gerber/drill zip   TPMS_Board_gerbers.zip (Protel extensions, Excellon drill, PTH and NPTH separate, .gbrjob with the stackup)
+   Review PDFs        TPMS_Board_layers.pdf, TPMS_Board_schematic.pdf (not for upload)
+
+Design limits used: min track 0.11 mm, min clearance 0.15 mm, via 0.50 / 0.25 mm, board edge clearance 0.3 mm.

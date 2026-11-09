@@ -111,7 +111,7 @@ void setSensorLocation(int slot, const String& id) {
   }
   if (id.length() > 0) {
     preferences.putString(key, id);
-  } else {
+  } else if (preferences.isKey(key)) {
     preferences.remove(key);
   }
   preferences.end();

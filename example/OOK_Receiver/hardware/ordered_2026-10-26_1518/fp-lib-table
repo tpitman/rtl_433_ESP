@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "TPMS_Board")(type "KiCad")(uri "${KIPRJMOD}/../footprints/TPMS_Board.pretty")(options "")(descr "Project footprints"))
+)
