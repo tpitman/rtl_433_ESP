@@ -384,7 +384,7 @@ void goToDeepSleep() {
   Serial.println("Enabling timer wakeup in " + String(SLEEP_DURATION_MINUTES) + " minutes.");
   esp_sleep_enable_timer_wakeup(SLEEP_DURATION_US);
 
-  Serial.flush(); // Ensure all serial messages are sent
+  delay(1000); // Serial.flush() waits forever on built-in USB when no computer is attached, so the chip never slept on battery
   esp_deep_sleep_start(); // Enter deep sleep
 }
 

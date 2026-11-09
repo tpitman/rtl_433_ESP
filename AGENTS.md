@@ -10,6 +10,10 @@
 - `example/OOK_Receiver/hardware/ordered_*/` are exact copies of boards ordered from JLCPCB. Never edit, overwrite or delete them. Before any clean build (`build` task, which deletes `build/`), make sure the board you care about is saved in a new `ordered_<date>_<time>/` folder.
 - Do not use git to find out which build was ordered; the owner does not rely on git for that. Ask for the order time and compare file timestamps.
 
+## Editing files
+- The user edits files in the IDE while working (for example turning a firmware check on and off for a test). Always re-read the current file contents right before editing, and again afterwards to confirm the change. Never edit from an earlier read.
+- Do not run an edit and a view of the same file in the same batch; the view can run first and show the old text.
+
 ## Asking questions
 - Do not use popup question forms (the ask_user tool). Post questions as a numbered list in the chat text; the user answers by number.
 
