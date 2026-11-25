@@ -179,21 +179,23 @@ def place(board):
     # --- fixed anchors -----------------------------------------------------
     put("U7", W / 2, 12.3)                       # antenna end flush with top edge
     P.rects["KO"] = (W / 2 - 24, -40.0, W / 2 + 24, 5.6)   # module antenna keepout
-    put("J2", W / 2, H - 4.9, edge_ok=True)      # SMA, bottom edge centre
-    put("U1", W / 2, U1Y, -90)                   # CC1101, RF pins face the SMA
-    put("J3", 10.5, H - 6.0, 0, edge_ok=True)     # 12 V in, left edge
+    put("J2", K.RFX, H - 4.9, edge_ok=True)      # SMA on the bottom edge, below the CC1101 block (x = constraints.RFX)
+    put("U1", K.RFX, U1Y, -90)                   # CC1101, RF pins face the SMA
+    put("J3", 10.8, H - 9.2, 180, edge_ok=True)   # 12 V in, bottom edge beside the USB-C: right-angle Micro-Fit, mating face is -y, so rotation 180 points it down at the edge
     put("J1", W - 12.0, H - 3.65, 0, edge_ok=True)  # USB-C, bottom edge right: at rotation 0 the mating face is on +y, so it sits flush with the edge and the contact tails face the board
-    put("J4", W - 2.0, 26.0, 270, edge_ok=True)  # battery, right edge
-    put("J5", 2.0, 28.0, 90, edge_ok=True)       # power switch, left edge
+    put("J4", W - 6.5, 28.0, 90, edge_ok=True)   # battery, right edge: the JST wire entry is +y, so rotation 90 points it at the edge (pad 1 at y 28, pad 2 at y 26)
+    put("J5", 6.5, 26.0, 270, edge_ok=True)      # power switch, left edge: rotation 270 points the wire entry at the edge (pad 1 at y 26, pad 2 at y 28)
+    put("F1", 18.0, 57.0, 90)                    # polyfuse beside J3 so the unfused VIN_RAW run stays short; near() put it 14 mm away because the J3 area is full. Rotated to fit the gap to the SMA (pad 1 VIN_RAW below, pad 2 VIN_FUSED above)
+    near("Q4", 33.0, 60.0)                       # VBAT sense switch: its nets (VBAT, SW_G, VBAT_DIV) belong to the charger area on the right; the RF column (x 21 to 31.5) blocks the way from the left, where an unguided near() put it
     put("Q1", 9.0, 36.0)
     put("U4", 9.0, 47.0)
-    near("L1", 14.0, 48.0)
+    put("L1", 17.3, 47.5)                        # buck inductor: its right edge (x 20.85) must stay left of the RF column (x from RFX - 5.0 = 21.0)
     put("U3", W - 9.0, 40.0)
     put("U5", 8.0, 10.0)
-    put("U2", W - 8.0, 10.0)
+    put("U2", W - 8.0, 19.5)                     # LIS3DH: moved down from y 10 so its SPI traces do not run along the top, in the margin below the ESP32 antenna
     put("U6", W - 11.0, H - 13.0)
-    put("Y1", W / 2 - 6.5, U1Y, 180)             # pad 1 (XO1) toward the upper CC1101 pin so XO1/XO2 don't cross
-    for ref, x, y in (("SW1", 8.0, 16.0), ("SW2", W - 8.0, 17.0)):
+    put("Y1", K.RFX - 6.5, U1Y, 180)             # pad 1 (XO1) toward the upper CC1101 pin so XO1/XO2 don't cross
+    for ref, x, y in (("SW1", 8.0, 16.0), ("SW2", W - 8.0, 13.5)):
         put(ref, x, y)
     done = set(P.rects)
     P.rects.update(K.ROUTING_CHANNELS)   # strips kept free of parts so known choke points stay routable
@@ -211,7 +213,7 @@ def place(board):
     def rfput(ref, x, y1):
         pitch = 0.97 if ref.startswith("L") else 0.96
         put(ref, x, y1 + pitch / 2, 270)
-    sx = W / 2 - 41.0
+    sx = K.RFX - 41.0
     X0, XP, XN = 41.0 + sx, 39.0 + sx, 42.5 + sx
     for ref, x, y in (("L2", XP, 37.2), ("L3", XN, 37.2), ("L6", XP, 39.4), ("L7", XN, 39.4),
                       ("C31", XP, 41.6), ("C32", 37.0 + sx, 37.2), ("C33", 44.5 + sx, 37.2),
@@ -226,7 +228,6 @@ def place(board):
     P.rects["RFKO"] = (36.0 + sx, 35.2 + DY, 46.0 + sx, 55.0 + DY)
     P.rects["RFKO2"] = (40.4 + sx, 54.0 + DY, 41.6 + sx, 60.0 + DY)
     # --- power input ---------------------------------------------------------
-    group("J3", ["F1"])
     group("Q1", ["D1", "D4", "R3", "C2", "C3", "C4"])
     group("U4", ["C5", "D2", "C7", "C8", "R6", "R7", "R8", "R9", "C6", "C37"])
     # --- 3V3 -------------------------------------------------------------------
@@ -238,10 +239,14 @@ def place(board):
     for r in ("R21", "C19"):
         near(r, x3, y3, 90)
     near("R24", *P.pad("U1", "17"))
-    P.rects["CCESC"] = (25.75, 25.6, 27.25, 28.2)    # escape channel above CC1101 pins 1-3 (SCK, MISO, GDO2)
+    P.rects["CCESC"] = (K.RFX - 0.25, 25.6, K.RFX + 1.25, 28.2)    # escape channel above CC1101 pins 1-3 (SCK, MISO, GDO2)
     near("C29", P.pad("Y1", "1")[0], P.pad("Y1", "1")[1] - 1.4, 90)
     near("C30", P.pad("Y1", "3")[0] - 2.2, P.pad("Y1", "3")[1], 180)
-    group("U1", ["C22", "C23", "C24", "C25", "C26", "C27", "C28", "FB1"])
+    # CC1101 supply parts at fixed offsets from the CC1101, copied from the ordered 2026-10-26 board (that board had U1 at x 26). With the block at K.RFX the near()
+    # search had put C27 at x 21 and FB1 at x 20, which left pins 9 and 11 6 to 9 mm from a decoupling cap. FB1 and C23 keep the ordered 3.5 mm spacing.
+    dx = K.RFX - 26.0
+    for ref, x, y in (("C22", 30.5, 29.0), ("C23", 30.5, 27.0), ("C24", 24.5, 27.0), ("C25", 32.5, 31.0), ("C26", 32.5, 32.5), ("C27", 32.5, 34.0), ("C28", 33.5, 29.5), ("FB1", 34.0, 27.5)):
+        put(ref, x + dx, y)
     # --- charger / battery -------------------------------------------------------
     x12, y12 = P.pad("U7", "12")   # CHG_N goes to the ESP32; keep its LED and pull-up beside it, not in the crowded charger corner
     for r in ("R17", "LED3", "R28"):
@@ -254,7 +259,7 @@ def place(board):
     cx, cy = P.pad("J1", "A5")   # CC1 pad: its 5.1k pull-down
     for r in ("R10", "R11"):
         near(r, cx, cy - 1.5)
-    group("Q3", ["Q4", "C14", "R19", "R20"])   # Q4 shares SW_G with Q3 and Q5 and sits on VBAT beside the charger; at J4 it stretched SW_G over 37 mm
+    group("Q3", ["C14", "R19", "R20"])   # Q4 is fixed at (33, 61.5) above; it shares SW_G with Q3 and Q5 and sits on VBAT beside the charger; at J4 it stretched SW_G over 37 mm
     # --- UI ------------------------------------------------------------------------
     for r, x, y in (("LED1", 14.0, 23.0), ("LED2", 14.0, 20.0)):
         near(r, x, y)
@@ -497,8 +502,10 @@ def plan_pad_vias(board, clr=0.25, skip_within=0.0, only=None):
                         have.append((px + ox, py + oy))
                 if len(plan) > n0:
                     continue
+            pref = K.GND_VIA_PREF.get(f.GetReference())
+            angs = sorted(range(0, 360, 15), key=lambda a: abs((a - pref + 180) % 360 - 180)) if pref is not None else range(0, 360, 15)
             for dist in (hw + 0.6, hw + 0.8, hw + 1.1, hw + 1.5, hw + 2.0):
-                for ang in range(0, 360, 15):
+                for ang in angs:
                     qx, qy = px + dist * math.cos(math.radians(ang)), py + dist * math.sin(math.radians(ang))
                     if any(math.cos(math.radians(ang)) * dx + math.sin(math.radians(ang)) * dy > 0.82 for dx, dy in out_dirs):
                         continue
@@ -589,6 +596,140 @@ def pad_escapes(board):
             board.Add(v)
 
 
+def sys_jumper(board):
+    """Fixed link between a QFN pad and a pad-bar group on another side (constraints.SYS_JUMPER): stub and via below the pad, B.Cu run, via and stub right of the bar."""
+    ref, pin, bar, off1, off2 = K.SYS_JUMPER
+    pads = {p.GetNumber(): p for p in board.FindFootprintByReference(ref).Pads()}
+    code = pads[pin].GetNetCode()
+    a = (pads[pin].GetX() / MM, pads[pin].GetY() / MM)
+    bx, by = pads[bar[0]].GetX() / MM, sum(pads[n].GetY() for n in bar) / len(bar) / MM
+    v1, v2 = (a[0], a[1] + off1), (bx + off2, by)
+
+    def seg(p0, p1, layer, w):
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(pcbnew.VECTOR2I(mm(p0[0]), mm(p0[1])))
+        t.SetEnd(pcbnew.VECTOR2I(mm(p1[0]), mm(p1[1])))
+        t.SetWidth(mm(w))
+        t.SetLayer(layer)
+        t.SetNetCode(code)
+        board.Add(t)
+
+    seg(a, v1, pcbnew.F_Cu, 0.3)
+    seg((bx, by), v2, pcbnew.F_Cu, 0.25)
+    seg(v1, (v2[0], v1[1]), pcbnew.B_Cu, 0.3)
+    seg((v2[0], v1[1]), v2, pcbnew.B_Cu, 0.3)
+    for q in (v1, v2):
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(pcbnew.VECTOR2I(mm(q[0]), mm(q[1])))
+        v.SetWidth(mm(0.5))
+        v.SetDrill(mm(0.25))
+        v.SetNetCode(code)
+        board.Add(v)
+
+
+def cc_supply(board):
+    """Fixed supply trunk for CC1101 pins 9 and 11 up to C24 (constraints.CC_TRUNK): F.Cu stubs and vias at both pins, an In2.Cu trunk, and a stub and via at C24 pad 1 (the links to the supply side are in cc_feed)."""
+    d9, d11, w_f, w_in = K.CC_TRUNK
+
+    def pad(ref, n):
+        return [p for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == n][0]
+
+    p9, p11, pc = pad("U1", "9"), pad("U1", "11"), pad("C24", "1")
+    code = p9.GetNetCode()
+    a9, a11, ac = (p9.GetX() / MM, p9.GetY() / MM), (p11.GetX() / MM, p11.GetY() / MM), (pc.GetX() / MM, pc.GetY() / MM)
+    tx = a9[0] - d9
+    v9, v11, vc = (tx, a9[1]), (a11[0] - d11, a11[1]), (tx, ac[1])
+    join = (tx, v11[1] - (v11[0] - tx))   # 45 degrees from the pin 11 via to the trunk
+
+    def seg(p0, p1, layer, w):
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(pcbnew.VECTOR2I(mm(p0[0]), mm(p0[1])))
+        t.SetEnd(pcbnew.VECTOR2I(mm(p1[0]), mm(p1[1])))
+        t.SetWidth(mm(w))
+        t.SetLayer(layer)
+        t.SetNetCode(code)
+        board.Add(t)
+
+    seg(a9, v9, pcbnew.F_Cu, w_f)
+    seg(a11, v11, pcbnew.F_Cu, w_f)
+    seg(ac, vc, pcbnew.F_Cu, w_f)
+    seg(v11, join, pcbnew.In2_Cu, w_in)
+    seg(join, v9, pcbnew.In2_Cu, w_in)
+    seg(v9, vc, pcbnew.In2_Cu, w_in)
+    for q in (v9, v11, vc):
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(pcbnew.VECTOR2I(mm(q[0]), mm(q[1])))
+        v.SetWidth(mm(0.5))
+        v.SetDrill(mm(0.25))
+        v.SetNetCode(code)
+        board.Add(v)
+
+
+def cc_feed(board):
+    """Fixed supply links (constraints.CC_FEED, CC_CAP_LINK), added after the GND pad vias so those are placed first: a B.Cu track from the C24 pad 1 via to a via beside C23 pad 1,
+    and a 45 degree F.Cu link between two capacitors of the supply chain."""
+    def pad(ref, n):
+        return [p for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == n][0]
+
+    p9, pc, pf = pad("U1", "9"), pad("C24", "1"), pad("C23", "1")
+    code = p9.GetNetCode()
+    d_f, w_b = K.CC_FEED
+    w_f = K.CC_TRUNK[2]
+    vc = (p9.GetX() / MM - K.CC_TRUNK[0], pc.GetY() / MM)
+    vf = (pf.GetX() / MM - d_f, pf.GetY() / MM)
+
+    def seg(p0, p1, layer, w):
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(pcbnew.VECTOR2I(mm(p0[0]), mm(p0[1])))
+        t.SetEnd(pcbnew.VECTOR2I(mm(p1[0]), mm(p1[1])))
+        t.SetWidth(mm(w))
+        t.SetLayer(layer)
+        t.SetNetCode(code)
+        board.Add(t)
+
+    seg((pf.GetX() / MM, pf.GetY() / MM), vf, pcbnew.F_Cu, w_f)
+    seg(vc, vf, pcbnew.B_Cu, w_b)
+    ca, cb = K.CC_CAP_LINK
+    pa, pb = pad(ca, "1"), pad(cb, "1")
+    a, c = (pa.GetX() / MM, pa.GetY() / MM), (pb.GetX() / MM, pb.GetY() / MM)
+    mid = (c[0], a[1] + abs(a[0] - c[0]))   # 45 degrees from the first pad, then straight to the second
+    seg(a, mid, pcbnew.F_Cu, w_f)
+    seg(mid, c, pcbnew.F_Cu, w_f)
+    v = pcbnew.PCB_VIA(board)
+    v.SetPosition(pcbnew.VECTOR2I(mm(vf[0]), mm(vf[1])))
+    v.SetWidth(mm(0.5))
+    v.SetDrill(mm(0.25))
+    v.SetNetCode(code)
+    board.Add(v)
+
+
+def cc_escape(board):
+    """Fixed first part of the CSn and XOSC_Q1 routes (constraints.CC_CS_ESCAPE): CS leaves pin 7 left and then 45 degrees up-left, XO1 leaves pin 8 left, then 45 degrees up-left
+    and into Y1 pad 1, so the two tracks do not run side by side."""
+    s_cs, d_cs, w_cs, s_xo, w_xo = K.CC_CS_ESCAPE
+
+    def pad(ref, n):
+        return [p for p in board.FindFootprintByReference(ref).Pads() if p.GetNumber() == n][0]
+
+    def run(p, pts, w):
+        pts = [(p.GetX() / MM, p.GetY() / MM)] + pts
+        for a, b in zip(pts, pts[1:]):
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(pcbnew.VECTOR2I(mm(a[0]), mm(a[1])))
+            t.SetEnd(pcbnew.VECTOR2I(mm(b[0]), mm(b[1])))
+            t.SetWidth(mm(w))
+            t.SetLayer(pcbnew.F_Cu)
+            t.SetNetCode(p.GetNetCode())
+            board.Add(t)
+
+    p7, p8, y1 = pad("U1", "7"), pad("U1", "8"), pad("Y1", "1")
+    x7, y7 = p7.GetX() / MM, p7.GetY() / MM
+    x8, y8 = p8.GetX() / MM, p8.GetY() / MM
+    yx, yy = y1.GetX() / MM, y1.GetY() / MM
+    run(p7, [(x7 - s_cs, y7), (x7 - s_cs - d_cs, y7 - d_cs)], w_cs)
+    run(p8, [(x8 - s_xo, y8), (x8 - s_xo - (y8 - yy), yy), (yx, yy)], w_xo)
+
+
 def apply_pad_vias(board, plan, refs=None, ties=None):
     gnd = board.GetNetcodeFromNetname("GND")
     # GND pins that sit beside an exposed pad: tie them straight into it
@@ -627,8 +768,10 @@ def apply_pad_vias(board, plan, refs=None, ties=None):
 
 
 def stitch(board, pitch=4.0, clr=0.55):
-    """GND stitching vias on a grid, only where clear of other copper and the antenna keepout."""
+    """GND stitching vias on a grid, only where clear of other copper, the antenna keepout and the SMA J2 footprint."""
     gnd = board.GetNetcodeFromNetname("GND")
+    cj = board.FindFootprintByReference("J2").GetCourtyard(pcbnew.F_CrtYd).BBox()
+    jr = (cj.GetLeft() / MM - 0.3, cj.GetTop() / MM - 0.3, cj.GetRight() / MM + 0.3, cj.GetBottom() / MM + 0.3)
     items = []
     for f in board.GetFootprints():
         for p in f.Pads():
@@ -642,7 +785,7 @@ def stitch(board, pitch=4.0, clr=0.55):
     while y < H - 2:
         x = 3.0 + (pitch / 2 if int(y / pitch) % 2 else 0)
         while x < W - 2:
-            ko = W / 2 - 24 - 1 < x < W / 2 + 24 + 1 and y < 7.0
+            ko = (W / 2 - 24 - 1 < x < W / 2 + 24 + 1 and y < 7.0) or (jr[0] < x < jr[2] and jr[1] < y < jr[3])
             hit = any(a - clr < x < c + clr and b - clr < y < d + clr and nc != gnd for a, b, c, d, nc in items)
             hit = hit or any(a - 0.4 < x < c + 0.4 and b - 0.4 < y < d + 0.4 for a, b, c, d, nc in items if nc == gnd)
             if not ko and not hit:
@@ -706,6 +849,50 @@ def run_router(board, dsn, ses, passes, extra=()):
 def lock_all(board):
     for t in board.GetTracks():
         t.SetLocked(True)
+
+
+def route_keepouts(board):
+    """Rule areas that exist only while the router runs (constraints.RF_COLUMN). The antenna feed section (y from RF_FEED_Y) is closed on every copper layer; the matching
+    network section above it is closed on the top layer and In2 and to vias, which leaves bottom-layer tracks possible. They are removed before the board is saved, so
+    DRC does not see them; verify.py (check_rf_isolation) checks the result, including which nets may use the bottom layer there."""
+    x0, y0, x1, y1 = K.RF_COLUMN
+    top_in2 = pcbnew.LSET()
+    top_in2.AddLayer(pcbnew.F_Cu)
+    top_in2.AddLayer(pcbnew.In2_Cu)
+    zones = []
+    for ya, yb, layers in ((K.RF_FEED_Y, y1, pcbnew.LSET.AllCuMask()), (y0, K.RF_FEED_Y, top_in2)):
+        z = pcbnew.ZONE(board)
+        z.SetIsRuleArea(True)
+        z.SetDoNotAllowTracks(True)
+        z.SetDoNotAllowVias(True)
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowZoneFills(False)
+        z.SetDoNotAllowFootprints(False)
+        z.SetLayerSet(layers)
+        o = z.Outline()
+        o.NewOutline()
+        for x, y in ((x0, ya), (x1, ya), (x1, yb), (x0, yb)):
+            o.Append(mm(x), mm(y))
+        board.Add(z)
+        zones.append(z)
+    if not K.XTAL_KEEPOUT:
+        return zones
+    z = pcbnew.ZONE(board)   # crystal area: no vias, tracks allowed (constraints.XTAL_NO_VIA)
+    z.SetIsRuleArea(True)
+    z.SetDoNotAllowTracks(False)
+    z.SetDoNotAllowVias(True)
+    z.SetDoNotAllowPads(False)
+    z.SetDoNotAllowZoneFills(False)
+    z.SetDoNotAllowFootprints(False)
+    z.SetLayerSet(pcbnew.LSET.AllCuMask())
+    o = z.Outline()
+    o.NewOutline()
+    xa, ya, xb, yb = K.XTAL_NO_VIA
+    for x, y in ((xa, ya), (xb, ya), (xb, yb), (xa, yb)):
+        o.Append(mm(x), mm(y))
+    board.Add(z)
+    zones.append(z)
+    return zones
 
 
 def fab_marks(board):
@@ -779,7 +966,11 @@ def route_flow(board, passes=40):
     import subprocess
     dsn, ses = os.path.join(BUILD, "route.dsn"), os.path.join(BUILD, "route.ses")
     lock_all(board)
+    sys_jumper(board)
+    cc_supply(board)
+    cc_escape(board)
     apply_pad_vias(board, plan_pad_vias(board, only=K.RF_GND_PARTS), K.RF_GND_PARTS | {"U1"}, ties=K.GND_TIES)
+    cc_feed(board)
     pad_bars(board)
     pad_escapes(board)
     ep_vias(board)
@@ -788,7 +979,10 @@ def route_flow(board, passes=40):
     nc.SetClearance(mm(0.15))
     nc.SetTrackWidth(mm(0.2))
     gnd_zone(board)
+    kos = route_keepouts(board)
     write_dsn(board, dsn)
+    for z in kos:
+        board.Remove(z)
     run_router(board, dsn, ses, passes)
     apply_pad_vias(board, plan_pad_vias(board, skip_within=1.3), {"U3"})   # remaining GND returns, added after routing in free space only
     stitch(board)

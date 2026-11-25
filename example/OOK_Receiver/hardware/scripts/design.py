@@ -63,7 +63,7 @@ def title(x, y, t, sub=""):
 
 # ------------------------------------------------------------------ 12 V INPUT
 title(30, 30, "1. 12 V VEHICLE INPUT + PROTECTION", "J3 -> F1 PTC -> Q1 reverse-polarity P-FET -> D1 TVS -> VIN_PROT")
-s.sym("Connector_Generic", "Conn_01x02", "J3", "Micro-Fit 12V_IN", 40, 60, "Connector_Molex:Molex_Micro-Fit_3.0_43045-0212_2x01_P3.00mm_Vertical", "C293362", nets={"1": "VIN_RAW", "2": "GND"})
+s.sym("Connector_Generic", "Conn_01x02", "J3", "Micro-Fit 12V_IN (right angle 43045-0200)", 40, 60, "Connector_Molex:Molex_Micro-Fit_3.0_43045-0200_2x01_P3.00mm_Horizontal", "C122431", nets={"1": "VIN_RAW", "2": "GND"})
 s.sym("Transistor_FET", "Q_PMOS_GDS", "Q1", "AOD409", 100, 60, "Package_TO_SOT_SMD:TO-252-3_TabPin2", "C36220", nets={"1": "Q1_G", "2": "VIN_FUSED", "3": "VIN_PROT"})
 f1 = Flow(30, 90, cols=9)
 two(f1, "Device", "Polyfuse", "F1", "SMD1812B110TF/33", "VIN_RAW", "VIN_FUSED", "Fuse:Fuse_1812_4532Metric", "C269134")

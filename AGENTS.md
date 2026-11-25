@@ -22,7 +22,9 @@
 - Commands that need a permission prompt for each call are not wanted. Keep shell commands simple and single-purpose, with no `;` or `&&` chains, no `awk`/`sed` pipelines, and no searches over `/Applications`.
 - Goal: as few permission prompts as possible, and never ask twice for something already approved.
   - Reuse the exact same command text every time, so one approval covers repeat runs.
-  - Run builds and checks only through the task runner, with exactly this command text: `/bin/sh /Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/example/OOK_Receiver/hardware/scripts/run.sh <task>` where task is `verify`, `build`, `build-keep` or `fab`. Do not run `python3 verify.py` or the KiCad Python directly.
+  - Run builds and checks only through the task runner, run directly (never through `/bin/sh`, so one approval of `run.sh` covers every task): `/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/example/OOK_Receiver/hardware/scripts/run.sh <task>` where task is `verify`, `build`, `build-keep`, `fab`, `view`, `compare`, `netlen`, `rfzone` or `brief`. Do not run `python3 verify.py` or the KiCad Python directly.
+  - That command must stand alone: no `cd`, no `;`, `&&` or `|`, no `grep`/`sed`/`head` after it. If the output is too long, add a task to `run.sh` that filters it (see `brief`), and read files with the grep and view tools. Mistake made on 2026-11-09 by chaining `cd ... && grep ...; run.sh build | sed | grep`, which prompted every time.
+  - Use `run.sh brief` for rebuild-and-check loops: it writes the full log to `hardware/build_last.log` and prints only failures and the RF and connector lines.
   - `run.sh` has a fixed list of tasks. Add a new task by editing `run.sh` (it shows in git), never by putting ad-hoc commands in a script.
   - Put any multi-step procedure in a script in the repo and run that one script, instead of ad-hoc shell.
   - Do not use `cd` in front of a command. Give the script's full path.

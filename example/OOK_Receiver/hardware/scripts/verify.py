@@ -2,7 +2,7 @@
 
   /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 verify.py
 
-Checks: DRC at all severities, power-path current capacity, GND return distances, antenna keepout, In1 plane signals.
+Checks: DRC at all severities, power-path current capacity, GND return distances, antenna keepout, In1 plane signals, connector direction at the board edge, RF isolation (J2 footprint, RF column, CC1101 supply, ESP32 antenna margin).
 Limits and the power path list live in constraints.py.
 """
 import os, sys, math, heapq, json, subprocess, re
@@ -197,6 +197,165 @@ def check_polarity(b):
         print("  %d diodes/LEDs correct" % len(K.DIODE_ORIENT))
 
 
+def check_connector_faces(b):
+    print("Connector direction (mating face toward its board edge)")
+    bb = b.GetBoardEdgesBoundingBox()
+    edge_at = {"left": bb.GetLeft() / M, "right": bb.GetRight() / M, "top": bb.GetTop() / M, "bottom": bb.GetBottom() / M}
+    edge_dir = {"left": (-1, 0), "right": (1, 0), "top": (0, -1), "bottom": (0, 1)}
+    for ref, edge in K.EDGE_CONNECTORS.items():
+        f = b.FindFootprintByReference(ref)
+        name = str(f.GetFPID().GetLibItemName())
+        face = next((v for pat, v in K.CONNECTOR_FACE.items() if re.search(pat, name)), None)
+        if face is None:
+            fail("%s: footprint %s has no entry in constraints.CONNECTOR_FACE (vertical, or add its mating-face direction)" % (ref, name))
+            continue
+        r = math.radians(f.GetOrientationDegrees())
+        dx = face[0] * math.cos(r) + face[1] * math.sin(r)
+        dy = -face[0] * math.sin(r) + face[1] * math.cos(r)
+        wx, wy = edge_dir[edge]
+        if dx * wx + dy * wy < 0.99:
+            fail("%s at rotation %g faces (%.0f, %.0f) but must face the %s edge (%d, %d)" % (ref, f.GetOrientationDegrees(), dx, dy, edge, wx, wy))
+            continue
+        c = f.GetCourtyard(pcbnew.F_CrtYd).BBox()
+        side = {"left": c.GetLeft(), "right": c.GetRight(), "top": c.GetTop(), "bottom": c.GetBottom()}[edge] / M
+        gap = side - edge_at[edge]
+        if abs(gap) > K.FACE_EDGE_TOL:
+            fail("%s faces the %s edge but its courtyard is %+.2f mm from it (limit %.1f)" % (ref, edge, gap, K.FACE_EDGE_TOL))
+        else:
+            print("  %s faces the %s edge, courtyard %+.2f mm from it" % (ref, edge, gap))
+
+
+def copper_in(b, rect):
+    """{(layer, net): mm of track, or via count under the key ("via", net)} touching rect on any copper layer."""
+    acc = {}
+    for t in b.GetTracks():
+        net = t.GetNetname()
+        if t.GetClass() == "PCB_VIA":
+            h = t.GetWidth(t.TopLayer()) / M / 2
+            x, y = t.GetX() / M, t.GetY() / M
+            if rect[0] - h < x < rect[2] + h and rect[1] - h < y < rect[3] + h:
+                acc[("via", net)] = acc.get(("via", net), 0) + 1
+        else:
+            s, e = t.GetStart(), t.GetEnd()
+            w = t.GetWidth() / M
+            x1, y1, x2, y2 = s.x / M, s.y / M, e.x / M, e.y / M
+            length = math.hypot(x2 - x1, y2 - y1)
+            n = max(1, int(length / 0.05))
+            hit = sum(1 for i in range(n + 1) if rect[0] - w / 2 < x1 + (x2 - x1) * i / n < rect[2] + w / 2 and rect[1] - w / 2 < y1 + (y2 - y1) * i / n < rect[3] + w / 2)
+            if hit:
+                acc[(t.GetLayerName(), net)] = acc.get((t.GetLayerName(), net), 0) + length * hit / (n + 1)
+    return acc
+
+
+def check_rf_isolation(b):
+    print("RF isolation (J2 footprint, RF column, CC1101 supply, ESP32 antenna margin)")
+    cy = b.FindFootprintByReference("J2").GetCourtyard(pcbnew.F_CrtYd).BBox()
+    jr = (cy.GetLeft() / M, cy.GetTop() / M, cy.GetRight() / M, cy.GetBottom() / M)
+    bad = sorted(k for k in copper_in(b, jr) if k[1] not in K.J2_CLEAR_NETS)
+    if bad:
+        fail("J2 footprint holds copper besides the antenna feed: " + ", ".join("%s %s" % k for k in bad))
+    else:
+        print("  J2 footprint: only the antenna feed")
+    x0, y0, x1, y1 = K.RF_COLUMN
+    feed = sorted(k for k in copper_in(b, (x0, K.RF_FEED_Y, x1, y1)) if k[1] not in K.RF_COLUMN_NETS)
+    match = sorted(k for k in copper_in(b, (x0, y0, x1, K.RF_FEED_Y)) if k[1] not in K.RF_COLUMN_NETS and not (k[0] == "B.Cu" and k[1] in K.RF_COLUMN_BCU_OK))
+    if feed:
+        fail("RF antenna feed section (y %.1f..%.1f) holds other nets: %s" % (K.RF_FEED_Y, y1, ", ".join("%s %s" % k for k in feed)))
+    if match:
+        fail("RF matching network section (y %.1f..%.1f) holds forbidden copper (only quiet DC nets on B.Cu are allowed): %s" % (y0, K.RF_FEED_Y, ", ".join("%s %s" % k for k in match)))
+    if not feed and not match:
+        print("  RF column: matching network and antenna feed clear (B.Cu: %s)" % (", ".join(sorted(k[1] for k in copper_in(b, (x0, y0, x1, K.RF_FEED_Y)) if k[0] == "B.Cu" and k[1] not in K.RF_COLUMN_NETS)) or "nothing"))
+    bad = sorted(k for k in copper_in(b, K.ANT_MARGIN) if k[1].startswith(K.ANT_MARGIN_NO))
+    if bad:
+        fail("signals in the margin below the ESP32 antenna keepout: " + ", ".join("%s %s" % k for k in bad))
+    else:
+        print("  ESP32 antenna margin: no SPI, CC, USB, UART or ESP signals")
+    fb, u1 = b.FindFootprintByReference("FB1"), b.FindFootprintByReference("U1")
+    d = math.hypot((fb.GetX() - u1.GetX()) / M, (fb.GetY() - u1.GetY()) / M)
+    if d > K.CC_FB_MAX:
+        fail("FB1 is %.1f mm from the CC1101 (limit %.1f)" % (d, K.CC_FB_MAX))
+    edges, pads = graph(b, "/+3V3_CC")
+    caps = {n for k, ns in pads.items() if k[0].startswith("C") for n in ns}
+
+    def length(r, meta):
+        return r * (meta[1] * 1e-3) * thick(meta[2]) / RHO * 1e3 if meta[0] == "trk" else 0.0
+
+    out = []
+    for pin, lim in sorted(K.CC_SUPPLY_MAX.items(), key=lambda kv: int(kv[0])):
+        starts = pads.get(("U1", pin))
+        if not starts:
+            fail("U1 pin %s is not connected to /+3V3_CC" % pin)
+            continue
+        dist, pq = {n: 0.0 for n in starts}, [(0.0, i, n) for i, n in enumerate(starts)]
+        heapq.heapify(pq)
+        cnt, best = len(pq), None
+        while pq:
+            dd, _, u = heapq.heappop(pq)
+            if dd > dist.get(u, 1e9):
+                continue
+            if u in caps:
+                best = dd
+                break
+            for v, r, meta in edges.get(u, []):
+                nd = dd + length(r, meta)
+                if nd < dist.get(v, 1e9):
+                    dist[v] = nd
+                    cnt += 1
+                    heapq.heappush(pq, (nd, cnt, v))
+        if best is None or best > lim:
+            fail("CC1101 supply pin %s is %s from its decoupling capacitor (limit %.1f mm)" % (pin, "not connected to one" if best is None else "%.1f mm" % best, lim))
+        out.append("%s:%.1f" % (pin, best if best is not None else -1))
+    print("  CC1101 supply pin to nearest decoupling cap, mm (pin:routed distance): " + "  ".join(out))
+    stop = caps | {n for k, ns in pads.items() if k[0] == "FB1" for n in ns}
+
+    def reach(pins):
+        seen = {n for p in pins for n in pads.get(("U1", p), [])}
+        todo = list(seen)
+        while todo:
+            u = todo.pop()
+            if u in stop:
+                continue
+            for v, _, _ in edges.get(u, []):
+                if v not in seen:
+                    seen.add(v)
+                    todo.append(v)
+        return seen
+
+    joined = []
+    for i, ga in enumerate(K.CC_PIN_GROUPS):
+        ra = reach(ga)
+        for gb in K.CC_PIN_GROUPS[i + 1:]:
+            if ra & {n for p in gb for n in pads.get(("U1", p), [])}:
+                joined.append("%s with %s" % ("/".join(ga), "/".join(gb)))
+    if joined:
+        fail("CC1101 supply pins joined by copper that does not pass a capacitor or FB1 (datasheet: power -> capacitor -> pin): " + ", ".join(joined))
+    else:
+        print("  CC1101 supply pin groups 4/9/11 and 14/15 meet only through a capacitor or FB1")
+    xo = [(t.GetStart().x / M, t.GetStart().y / M, t.GetEnd().x / M, t.GetEnd().y / M, t.GetWidth() / M) for t in b.GetTracks()
+          if t.GetClass() != "PCB_VIA" and t.GetNetname() in K.XTAL_NETS]
+    for f in b.GetFootprints():
+        for p in f.Pads():
+            if p.GetNetname() in K.XTAL_NETS:
+                bb = p.GetBoundingBox()
+                xo.append((p.GetX() / M, p.GetY() / M, p.GetX() / M, p.GetY() / M, max(bb.GetWidth(), bb.GetHeight()) / M))
+
+    def gap(px, py, r):
+        best = 1e9
+        for sx, sy, ex, ey, w in xo:
+            dx, dy = ex - sx, ey - sy
+            l2 = dx * dx + dy * dy
+            u = 0.0 if l2 == 0 else max(0.0, min(1.0, ((px - sx) * dx + (py - sy) * dy) / l2))
+            best = min(best, math.hypot(px - sx - u * dx, py - sy - u * dy) - w / 2 - r)
+        return best
+
+    near = sorted("%s %.2f mm" % (t.GetNetname(), gap(t.GetX() / M, t.GetY() / M, 0.25)) for t in b.GetTracks()
+                  if t.GetClass() == "PCB_VIA" and t.GetNetname() != "GND" and t.GetNetname() not in K.XTAL_NETS | K.XTAL_VIA_OK and gap(t.GetX() / M, t.GetY() / M, 0.25) < K.XTAL_VIA_CLEAR)
+    if near:
+        fail("vias closer than %.1f mm to the crystal tracks and pads: %s" % (K.XTAL_VIA_CLEAR, ", ".join(near)))
+    else:
+        print("  crystal: no signal via within %.1f mm of the crystal tracks and pads" % K.XTAL_VIA_CLEAR)
+
+
 def check_keepout_and_plane(b):
     print("Antenna keepout and In1 plane")
     W = 52.0
@@ -253,6 +412,8 @@ if __name__ == "__main__":
     board = pcbnew.LoadBoard(PCB)
     check_drc()
     check_polarity(board)
+    check_connector_faces(board)
+    check_rf_isolation(board)
     check_power(board)
     check_gnd_returns(board)
     check_keepout_and_plane(board)

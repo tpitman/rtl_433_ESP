@@ -141,6 +141,8 @@ Gate: verify.py reported 0 FAIL for this board.
      U1 CC1101 (QFN)   U2 LIS3DH (LGA)   U3 BQ24072 (QFN)   U4 TPS54360B (HSOP)   U5 RT9080 (SOT-23-5)
      U6 USBLC6 (SOT-23-6)   U7 ESP32-S3 module   Q1..Q5   D1 to D6   LED1 to LED3   Y1 (pin 1 marker)
      L1   J1 USB-C
+   J2 to J5 are hand soldered, so they are NOT in JLC's viewer. Before soldering each one, check against the board that its mating face / wire entry points at its board edge
+   (J1, J3 bottom edge, J4 right, J5 left; verify.py checks the placement, constraints.CONNECTOR_FACE holds the footprint directions).
    Fix any wrong rotation in the JLC editor, then add it to constraints.CPL_ROT so every rebuild keeps it.
 
 3. FILES

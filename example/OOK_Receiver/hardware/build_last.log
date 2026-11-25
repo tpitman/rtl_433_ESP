@@ -1,0 +1,59 @@
+== 1/7 router tools
+freerouting-2.5.0.jar: OK
+openjdk version "25.0.4.1" 2026-08-18 LTS
+== 2/7 clean build/
+== 3/7 schematic + JLC BOM (design.py)
+parts: 108
+BOM_JLC 51 lines, 99 parts
+BOM_HAND_ASSEMBLY 3 lines, 4 parts
+== 4/7 netlist + ERC
+== 5/7 board + routing (pcb.py --route)
+routed and saved
+== 6/7 verification (verify.py)
+DRC (all severities)
+  197 allowed cosmetic warnings (holes_co_located, silk_edge_clearance, silk_over_copper, silk_overlap, via_dangling)
+Diode and LED polarity (anode/cathode nets)
+  8 diodes/LEDs correct
+Connector direction (mating face toward its board edge)
+  J1 faces the bottom edge, courtyard +0.50 mm from it
+  J3 faces the bottom edge, courtyard +0.22 mm from it
+  J4 faces the right edge, courtyard +0.25 mm from it
+  J5 faces the left edge, courtyard -0.24 mm from it
+RF isolation (J2 footprint, RF column, CC1101 supply, ESP32 antenna margin)
+  J2 footprint: only the antenna feed
+  RF column: matching network and antenna feed clear (B.Cu: /BUCK_5V, /SYS_SW)
+  ESP32 antenna margin: no SPI, CC, USB, UART or ESP signals
+  CC1101 supply pin to nearest decoupling cap, mm (pin:routed distance): 4:2.4  9:5.7  11:7.3  14:5.6  15:5.1  18:5.3
+  CC1101 supply pin groups 4/9/11 and 14/15 meet only through a capacitor or FB1
+  crystal: no signal via within 1.0 mm of the crystal tracks and pads
+Power paths (nominal at 10 C rise, fault/limit current at 40 C; parallel paths ignored)
+  ok   VIN_RAW   J3 ->F1    14 mohm    5 mV@0.35A  min 0.30 mm  cap 1.00 A  | 1.10 A limit needs 12 C
+  ok   VIN_FUSED F1 ->Q1    45 mohm   16 mV@0.35A  min 0.30 mm  cap 1.00 A  | 1.10 A limit needs 12 C
+  ok   VIN_PROT  Q1 ->U4    20 mohm    7 mV@0.35A  min 0.23 mm  cap 0.81 A  | 1.10 A limit needs 20 C
+  ok   BUCK_SW   U4 ->L1     9 mohm    5 mV@0.55A  min 0.23 mm  cap 0.81 A  | 0.80 A limit needs 10 C
+  ok   BUCK_5V   L1 ->D5    63 mohm   31 mV@0.50A  min 0.30 mm  cap 1.00 A  | 0.50 A limit needs 2 C
+  ok   VIN_CHG   D5 ->U3    23 mohm   12 mV@0.50A  min 0.30 mm  cap 1.00 A  | 0.50 A limit needs 2 C
+  ok   VIN_CHG   D6 ->U3    34 mohm   17 mV@0.50A  min 0.30 mm  cap 1.00 A  | 0.50 A limit needs 2 C
+  ok   VBUS      J1 ->D6    14 mohm    7 mV@0.50A  min 0.30 mm  cap 1.00 A  | 1.50 A limit needs 25 C
+  ok   SYS       U3 ->Q3    15 mohm    5 mV@0.35A  min 0.30 mm  cap 1.00 A  | 1.50 A limit needs 25 C
+  ok   SYS_SW    Q3 ->U5   109 mohm   38 mV@0.35A  min 0.23 mm  cap 0.81 A  | 0.60 A limit needs 5 C
+  ok   VBAT      U3 ->Q2    17 mohm    9 mV@0.50A  min 0.30 mm  cap 1.00 A  | 1.00 A limit needs 10 C
+  ok   BATT_RAW  Q2 ->J4    18 mohm    9 mV@0.50A  min 0.30 mm  cap 1.00 A  | 1.00 A limit needs 10 C
+GND return distances (pad to nearest GND via)
+  62 SMD GND pads, worst C20.2 2.54, C10.2 2.40, D2.2 2.24, U4.7 1.84
+Antenna keepout and In1 plane
+  keepout clear, no signals on In1
+Exposed pad GND vias
+  U1: 6 vias in the pad (want 5)
+RF net lengths (hand-routed matching network)
+  /RF_P 5.8 mm (limit 6.4)
+  /RF_N 5.8 mm (limit 6.4)
+  /RF_X 15.2 mm (limit 16.5)
+  /RF_Y 6.2 mm (limit 7.0)
+  /RF_Z 3.7 mm (limit 4.2)
+  /ANT 8.2 mm (limit 9.0)
+
+RESULT: 0 FAIL, 0 warnings
+== 7/7 fabrication outputs (fab.py)
+fab outputs: /Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/example/OOK_Receiver/hardware/build/fab
+  zip files: 15  CPL rows: 99  board 52.0 x 65.0 mm
