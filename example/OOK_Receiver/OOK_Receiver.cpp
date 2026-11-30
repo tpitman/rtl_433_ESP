@@ -8,6 +8,8 @@
 #ifndef STATUS_LED_GPIO
 #  include <FastLED.h>
 #endif
+// ArduinoLog and NimBLE both define LOG_LEVEL_ERROR (2 vs 3); ArduinoLog's is already expanded, so drop it before NimBLE redefines it.
+#undef LOG_LEVEL_ERROR
 #include <NimBLEDevice.h>
 #include <Preferences.h>
 #include <esp_sleep.h>
@@ -54,6 +56,17 @@ const char* bleServiceUUID = "e5e84350-ffd5-4b15-ba12-024b7e65ed06";
 const char* bleCharacteristicUUID = "e5e84351-ffd5-4b15-ba12-024b7e65ed06";
 const char* bleBatteryCharacteristicUUID = "e5e84352-ffd5-4b15-ba12-024b7e65ed06";
 const char* bleAccelerometerCharacteristicUUID = "e5e84353-ffd5-4b15-ba12-024b7e65ed06";
+// One signed byte, BLE TX power in dBm; writes are clamped to the chip's range.
+const char* bleTxPowerCharacteristicUUID = "e5e84354-ffd5-4b15-ba12-024b7e65ed06";
+
+// Supported BLE TX power range (esp_power_level_t in esp_bt.h).
+#ifdef CONFIG_IDF_TARGET_ESP32S3
+#  define BLE_TX_POWER_MIN_DBM (-24)
+#  define BLE_TX_POWER_MAX_DBM 20
+#else // classic ESP32
+#  define BLE_TX_POWER_MIN_DBM (-12)
+#  define BLE_TX_POWER_MAX_DBM 9
+#endif
 
 // Standard Device Information service and its Firmware Revision String characteristic.
 const char* bleDeviceInfoServiceUUID = "180A";
@@ -82,6 +95,12 @@ static Preferences preferences;
 
 static bool subscribedToAccelerometer = false;
 static volatile bool batteryUpdatePending = false; // set by onSubscribe (BLE task), sent from loop()
+
+// Set by the TX power write (BLE task); loop() then disconnects the app and reboots so the new power applies from a clean start.
+// The short delay lets the write response reach the app before the link is dropped.
+#define TX_POWER_REBOOT_DELAY_MS 500
+static volatile bool txPowerRebootPending = false;
+static volatile unsigned long txPowerRebootAtMs = 0;
 
 // The BLE task writes the sensor list and the loop task reads it, so every access takes this.
 static SemaphoreHandle_t configMutex;
@@ -166,6 +185,43 @@ void loadConfiguration() {
       Serial.print(i);
       Serial.println(" - " + sensorLocations[i]);
     }
+  }
+}
+
+// The BLE TX power lives in its own namespace so the RESET command (which clears "tpms-config") leaves it alone.
+static void saveTxPower(int8_t dbm) {
+  ConfigLock lock;
+  if (!preferences.begin("tpms-ble", false)) {
+    Serial.println("Failed to open preferences for saving BLE TX power");
+    return;
+  }
+  preferences.putChar("txpower", dbm);
+  preferences.end();
+}
+
+// Applies the saved BLE TX power, if any, clamped to this chip's range.
+static void restoreTxPower() {
+  int8_t saved = 0;
+  {
+    ConfigLock lock;
+    if (!preferences.begin("tpms-ble", true)) {
+      return;
+    }
+    bool found = preferences.isKey("txpower");
+    if (found) {
+      saved = preferences.getChar("txpower", 0);
+    }
+    preferences.end();
+    if (!found) {
+      return;
+    }
+  }
+
+  int dbm = std::min(std::max((int)saved, BLE_TX_POWER_MIN_DBM), BLE_TX_POWER_MAX_DBM);
+  if (NimBLEDevice::setPower((int8_t)dbm)) {
+    Serial.printf("Restored BLE TX power: %d dBm\n", dbm);
+  } else {
+    Serial.printf("Failed to restore BLE TX power %d dBm\n", dbm);
   }
 }
 
@@ -278,6 +334,29 @@ class CharacteristicCallbacks : public NimBLECharacteristicCallbacks {
       }
 
       setSensorLocation(integerValue, stringPart);
+    } else if (uuid == bleTxPowerCharacteristicUUID) {
+      // One signed byte: the requested BLE TX power in dBm.
+      NimBLEAttValue raw = pCharacteristic->getValue();
+      if (raw.size() != 1) {
+        Serial.println("Ignored TX power write: expected 1 byte");
+        return;
+      }
+
+      int dbm = (int8_t)raw.data()[0];
+      dbm = std::min(std::max(dbm, BLE_TX_POWER_MIN_DBM), BLE_TX_POWER_MAX_DBM);
+
+      if (NimBLEDevice::setPower((int8_t)dbm)) {
+        Serial.printf("BLE TX power set to %d dBm\n", dbm);
+        saveTxPower((int8_t)dbm);
+        txPowerRebootAtMs = millis() + TX_POWER_REBOOT_DELAY_MS;
+        txPowerRebootPending = true;
+      } else {
+        Serial.printf("Failed to set BLE TX power to %d dBm\n", dbm);
+      }
+
+      // Read back what the radio is using, so the app sees the level actually applied.
+      int8_t applied = (int8_t)NimBLEDevice::getPower();
+      pCharacteristic->setValue((uint8_t*)&applied, 1);
     }
   }
 
@@ -498,6 +577,7 @@ void setup() {
                 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 
   NimBLEDevice::init(bleNameWithMac);
+  restoreTxPower();
 
   pBLEServer = NimBLEDevice::createServer();
   pBLEServer->setCallbacks(&serverCallbacks);
@@ -509,12 +589,16 @@ void setup() {
   pBatteryCharacteristic->setCallbacks(&chrCallbacks);
   NimBLECharacteristic* pAccelerometerCharacteristic = pService->createCharacteristic(bleAccelerometerCharacteristicUUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
   pAccelerometerCharacteristic->setCallbacks(&chrCallbacks);
-  pService->start();
+  NimBLECharacteristic* pTxPowerCharacteristic = pService->createCharacteristic(bleTxPowerCharacteristicUUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE);
+  pTxPowerCharacteristic->setCallbacks(&chrCallbacks);
+  {
+    int8_t currentPower = (int8_t)NimBLEDevice::getPower();
+    pTxPowerCharacteristic->setValue((uint8_t*)&currentPower, 1);
+  }
 
   NimBLEService* pDeviceInfoService = pBLEServer->createService(bleDeviceInfoServiceUUID);
   NimBLECharacteristic* pFirmwareRevisionCharacteristic = pDeviceInfoService->createCharacteristic(bleFirmwareRevisionCharacteristicUUID, NIMBLE_PROPERTY::READ);
   pFirmwareRevisionCharacteristic->setValue(FIRMWARE_VERSION);
-  pDeviceInfoService->start();
 
   /** Create an advertising instance and add the services to the advertised data */
   NimBLEAdvertising* pAdvertising = NimBLEDevice::getAdvertising();
@@ -600,6 +684,17 @@ void loop() {
   unsigned long idleDurationBeforeSleep = GO_TO_SLEEP_MS; // idle + no BLE
 
   rf.loop();
+
+  if (txPowerRebootPending && (long)(millis() - txPowerRebootAtMs) >= 0) {
+    Serial.println("BLE TX power changed - disconnecting and rebooting");
+    if (pBLEServer) {
+      for (uint16_t connHandle : pBLEServer->getPeerDevices()) {
+        pBLEServer->disconnect(connHandle);
+      }
+    }
+    delay(200); // let the disconnect go out
+    ESP.restart();
+  }
 
   if (battery_timeout++ % 10000 == 0 || batteryUpdatePending) {
     batteryUpdatePending = false;

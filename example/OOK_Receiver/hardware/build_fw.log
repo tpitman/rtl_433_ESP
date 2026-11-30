@@ -1,0 +1,792 @@
+Processing firebeetle2_cc1101 (board: dfrobot_firebeetle2_esp32e; framework: arduino; platform: espressif32@6.5.0)
+--------------------------------------------------------------------------------
+Removing unused dependencies...
+Library Manager: Removing FastLED @ 3.10.1
+Library Manager: FastLED@3.10.1 has been removed!
+Library Manager: Installing fastled/FastLED @ 3.10.1
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: FastLED@3.10.1 has been installed!
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/dfrobot_firebeetle2_esp32e.html
+PLATFORM: Espressif 32 (6.5.0) > DFRobot Firebeetle 2 ESP32-E
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 3.20014.231204 (2.0.14) 
+ - tool-esptoolpy @ 1.40501.0 (4.5.1) 
+ - toolchain-xtensa-esp32 @ 8.4.0+2021r2-patch5
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain+, Compatibility ~ soft
+Found 42 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- ArduinoLog @ 1.0.3+sha.d13cd80
+|-- ArduinoJson @ 7.4.2
+|-- rtl_433_ESP @ 0.4.1
+|-- NimBLE-Arduino @ 2.3.1
+|-- Adafruit LIS3DH @ 1.3.0
+|-- Adafruit BusIO @ 1.17.1
+|-- Adafruit Unified Sensor @ 1.1.15
+|-- FastLED @ 3.10.1
+|-- Preferences @ 2.0.0
+|-- RadioLib @ 5.7.0
+|-- SPI @ 2.0.0
+|-- Wire @ 2.0.0
+Building in release mode
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/FastLED.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/bitswap.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/cled_controller.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/colorpalettes.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/crgb.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/allocator.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/audio.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/blur.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/bytestreammemory.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/colorutils.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/corkscrew.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/downscale.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/engine_events.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/fft.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/fft_impl.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/file_system.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/fill.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/five_bit_hd_gamma.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/gradient.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/json.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/leds.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/line_simplification.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/noise_woryley.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/ptr.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/raster_sparse.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/rectangular_draw_buffer.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/screenmap.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/sin32.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/splat.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/str.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/strstream.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/stub_main.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/tile2x2.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/time_alpha.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/transform.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/type_traits.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/ui.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/upscale.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/wave_simulation.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/wave_simulation_real.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/xmap.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/xymap.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/xypath.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/xypath_impls.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fl/xypath_renderer.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/2d/blend.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/2d/noisepalette.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/2d/scale_up.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/2d/wave.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/frame.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/fx_engine.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/time.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/video.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/video/frame_interpolator.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/video/frame_tracker.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/video/pixel_stream.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/fx/video/video_impl.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/hsv2rgb.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/lib8tion.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/noise.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/arm/k20/clockless_objectfled.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/esp/32/clockless_i2s_esp32s3.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/esp/32/i2s/i2s_esp32dev.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/esp/32/rmt_4/idf4_rmt.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/esp/32/rmt_4/idf4_rmt_impl.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/esp/32/rmt_5/idf5_rmt.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/esp/32/rmt_5/strip_rmt.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/esp/32/spi_ws2812/strip_spi.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/active_strip_data.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/active_strip_data2.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/compiler/Arduino.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/engine_listener.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/fastspi_wasm.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/fs_wasm.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/js.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/js_bindings.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/timer.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/audio.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/button.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/checkbox.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/description.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/number_field.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/slider.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/title.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/ui_internal.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/platforms/wasm/ui/ui_manager.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/power_mgt.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/rgbw.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/sensors/button.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/sensors/digital_pin.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/sensors/pir.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/simplex.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/third_party/cq_kernel/cq_kernel.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/third_party/cq_kernel/kiss_fft.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/third_party/cq_kernel/kiss_fftr.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/third_party/espressif/led_strip/src/led_strip_api.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/third_party/espressif/led_strip/src/led_strip_rmt_dev.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/third_party/espressif/led_strip/src/led_strip_rmt_encoder.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/third_party/espressif/led_strip/src/led_strip_spi_dev.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/third_party/object_fled/src/OjectFLED.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/transpose8x1_noinline.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib802/FastLED/wiring.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/src/OOK_Receiver.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/src/lis3dh.cpp.o
+Building .pio/build/firebeetle2_cc1101/bootloader.bin
+Generating partitions .pio/build/firebeetle2_cc1101/partitions.bin
+esptool.py v4.5.1
+Creating esp32 image...
+Merged 1 ELF section
+Successfully created esp32 image.
+Compiling .pio/build/firebeetle2_cc1101/lib6c7/ArduinoLog/ArduinoLog.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libb47/SPI/SPI.cpp.o
+In file included from .pio/libdeps/firebeetle2_cc1101/NimBLE-Arduino/src/nimble/porting/nimble/include/modlog/modlog.h:25,
+                 from .pio/libdeps/firebeetle2_cc1101/NimBLE-Arduino/src/nimble/nimble/host/include/host/ble_hs_log.h:36,
+                 from .pio/libdeps/firebeetle2_cc1101/NimBLE-Arduino/src/nimble/nimble/host/include/host/ble_hs.h:38,
+                 from .pio/libdeps/firebeetle2_cc1101/NimBLE-Arduino/src/nimble/nimble/host/include/host/ble_gap.h:31,
+                 from .pio/libdeps/firebeetle2_cc1101/NimBLE-Arduino/src/NimBLEDevice.h:32,
+                 from OOK_Receiver.cpp:11:
+.pio/libdeps/firebeetle2_cc1101/NimBLE-Arduino/src/nimble/porting/nimble/include/log_common/log_common.h:41: warning: "LOG_LEVEL_ERROR" redefined
+ #define LOG_LEVEL_ERROR    (3)
+ 
+In file included from OOK_Receiver.cpp:7:
+.pio/libdeps/firebeetle2_cc1101/ArduinoLog/ArduinoLog.h:35: note: this is the location of the previous definition
+ #define LOG_LEVEL_ERROR   2
+ 
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/Module.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/CC1101/CC1101.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/LLCC68/LLCC68.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/RF69/RF69.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/RFM9x/RFM95.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/RFM9x/RFM96.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/RFM9x/RFM97.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX1231/SX1231.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX126x/STM32WLx.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX126x/STM32WLx_Module.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX126x/SX1261.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX126x/SX1262.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX126x/SX1268.cpp.o
+Archiving .pio/build/firebeetle2_cc1101/lib6c7/libArduinoLog.a
+Indexing .pio/build/firebeetle2_cc1101/lib6c7/libArduinoLog.a
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX126x/SX126x.cpp.o
+Archiving .pio/build/firebeetle2_cc1101/libb47/libSPI.a
+Indexing .pio/build/firebeetle2_cc1101/libb47/libSPI.a
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX127x/SX1272.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX127x/SX1273.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX127x/SX1276.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX127x/SX1277.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX127x/SX1278.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX127x/SX1279.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX127x/SX127x.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX128x/SX1280.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX128x/SX1281.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX128x/SX1282.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/SX128x/SX128x.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/Si443x/Si4430.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/Si443x/Si4431.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/Si443x/Si4432.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/Si443x/Si443x.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/modules/nRF24/nRF24.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/AFSK/AFSK.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/APRS/APRS.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/AX25/AX25.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/ExternalRadio/ExternalRadio.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/FSK4/FSK4.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/Hellschreiber/Hellschreiber.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/Morse/Morse.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/Pager/Pager.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/PhysicalLayer/PhysicalLayer.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/RTTY/RTTY.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib45d/RadioLib/protocols/SSTV/SSTV.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libb59/Wire/Wire.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libaae/Adafruit BusIO/Adafruit_BusIO_Register.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libaae/Adafruit BusIO/Adafruit_GenericDevice.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libaae/Adafruit BusIO/Adafruit_I2CDevice.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libaae/Adafruit BusIO/Adafruit_SPIDevice.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libe43/Adafruit Unified Sensor/Adafruit_Sensor.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libfd6/Adafruit LIS3DH/Adafruit_LIS3DH.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/receiver.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/abuf.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/bit_util.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/bitbuffer.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/compat_time.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/data.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/decoder_util copy.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/decoder_util.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/abmt.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/acurite.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/acurite_01185m.c.o
+Archiving .pio/build/firebeetle2_cc1101/lib45d/libRadioLib.a
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/akhan_100F14.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/alecto.c.o
+Indexing .pio/build/firebeetle2_cc1101/lib45d/libRadioLib.a
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ambient_weather.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ambientweather_tx8300.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ambientweather_wh31e.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ant_antplus.c.o
+Archiving .pio/build/firebeetle2_cc1101/libb59/libWire.a
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/arad_ms_meter.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/archos_tbh.c.o
+Indexing .pio/build/firebeetle2_cc1101/libb59/libWire.a
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/arexx_ml.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/atech_ws308.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/auriol_4ld5661.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/auriol_aft77b2.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/auriol_afw2a1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/auriol_ahfl.c.o
+Archiving .pio/build/firebeetle2_cc1101/libaae/libAdafruit BusIO.a
+Archiving .pio/build/firebeetle2_cc1101/libe43/libAdafruit Unified Sensor.a
+Indexing .pio/build/firebeetle2_cc1101/libaae/libAdafruit BusIO.a
+Indexing .pio/build/firebeetle2_cc1101/libe43/libAdafruit Unified Sensor.a
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/auriol_hg02832.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/badger_water.c.o
+Archiving .pio/build/firebeetle2_cc1101/libfd6/libAdafruit LIS3DH.a
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/baldr_rain.c.o
+Indexing .pio/build/firebeetle2_cc1101/libfd6/libAdafruit LIS3DH.a
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/blyss.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/brennenstuhl_rcs_2044.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/bresser_3ch.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/bresser_5in1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/bresser_6in1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/bresser_7in1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/bresser_leakage.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/bresser_lightning.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/bt_rain.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/burnhardbbq.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/calibeur.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/cardin.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/cavius.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ced7000.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/celsia_czc1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/chamberlain_cwpirc.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/chuango.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/cmr113.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/companion_wtr001.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/cotech_36_7959.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/current_cost.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/danfoss.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/digitech_xc0324.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/directv.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/dish_remote_6_3.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/dsc.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ecodhome.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ecowitt.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/efergy_e2_classic.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/efergy_optical.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/efth800.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/elro_db286a.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/elv.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/emax.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/emontx.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/emos_e6016.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/emos_e6016_rain.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/enocean_erp1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ert_idm.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ert_scm.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/esa.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/esic_emt7110.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/esperanza_ews.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/eurochron.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_wh1050.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_wh1080.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_wh31l.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_wh45.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_wh46.c.o
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/fineoffset.c: In function 'fineoffset_WH2_create':
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/fineoffset.c:21:27: warning: implicit declaration of function 'decoder_create'; did you mean 'decoder_verbose'? [-Wimplicit-function-declaration]
+         r_device *r_dev = decoder_create(&fineoffset_WH2, sizeof(int));
+                           ^~~~~~~~~~~~~~
+                           decoder_verbose
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/fineoffset.c:21:27: warning: initialization of 'r_device *' {aka 'struct r_device *'} from 'int' makes pointer from integer without a cast [-Wint-conversion]
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/fineoffset.c:26:22: warning: implicit declaration of function 'decoder_user_data'; did you mean 'decoder_output_data'? [-Wimplicit-function-declaration]
+         int *quirk = decoder_user_data(r_dev);
+                      ^~~~~~~~~~~~~~~~~
+                      decoder_output_data
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/fineoffset.c:26:22: warning: initialization of 'int *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/fineoffset.c:31:16: warning: returning 'int' from a function with return type 'r_device *' {aka 'struct r_device *'} makes pointer from integer without a cast [-Wint-conversion]
+         return decoder_create(&fineoffset_WH2, 0); // NOTE: returns NULL on alloc failure.
+                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/fineoffset.c: In function 'fineoffset_WH2_callback':
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/fineoffset.c:65:23: warning: initialization of 'void *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+     void *user_data = decoder_user_data(decoder);
+                       ^~~~~~~~~~~~~~~~~
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_wh55.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_wn34.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_ws80.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fineoffset_ws90.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/flex.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/flowis.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fordremote.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/fs20.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ft004b.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/funkbus.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/gasmate_ba1008.c.o
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/flex.c: In function 'flex_callback':
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/flex.c:150:34: warning: implicit declaration of function 'decoder_user_data'; did you mean 'decoder_output_data'? [-Wimplicit-function-declaration]
+     struct flex_params *params = decoder_user_data(decoder);
+                                  ^~~~~~~~~~~~~~~~~
+                                  decoder_output_data
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/flex.c:150:34: warning: initialization of 'struct flex_params *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/flex.c: In function 'flex_create_device':
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/flex.c:626:21: warning: implicit declaration of function 'decoder_create'; did you mean 'decoder_verbose'? [-Wimplicit-function-declaration]
+     r_device *dev = decoder_create(NULL, sizeof(struct flex_params));
+                     ^~~~~~~~~~~~~~
+                     decoder_verbose
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/flex.c:626:21: warning: initialization of 'r_device *' {aka 'struct r_device *'} from 'int' makes pointer from integer without a cast [-Wint-conversion]
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/devices/flex.c:630:34: warning: initialization of 'struct flex_params *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+     struct flex_params *params = decoder_user_data(dev);
+                                  ^~~~~~~~~~~~~~~~~
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ge_coloreffects.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/geevon.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/generic_motion.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/generic_remote.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/generic_temperature_sensor.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/geo_minim.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/govee.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/gt_tmbbq05.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/gt_wt_02.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/gt_wt_03.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/hcs200.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/hideki.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/holman_ws5029.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/hondaremote.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/honeywell.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/honeywell_cm921.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/honeywell_wdb.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ht680.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ibis_beacon.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ikea_sparsnas.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/infactory.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/inkbird_ith20r.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/inovalley-kw9015b.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/insteon.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/interlogix.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/intertechno.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/jasco.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/kedsum.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/kerui.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/klimalogg.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_breezepro.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_r1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_th3.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_tx141x.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_tx31u.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_tx34.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_tx35.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_wr1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrosse_ws7000.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lacrossews.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/lightwave_rf.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/m_bus.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/markisol.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/marlec_solar.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/maverick_et73.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/maverick_et73x.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/maverick_xr30.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/mebus.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/megacode.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/missil_ml0757.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/mueller_hotrod.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/neptune_r900.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/new_template.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/newkaku.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/nexa.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/nexus.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/nice_flor_s.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/norgo.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/oil_smart.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/oil_standard.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/oil_watchman.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/oil_watchman_advanced.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/opus_xt300.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/oregon_scientific.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/oregon_scientific_sl109h.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/oregon_scientific_v1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/philips_aj3650.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/philips_aj7010.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/proflame2.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/prologue.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/proove.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/quhwa.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/radiohead_ask.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/rainpoint.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/regency_fan.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/revolt_nc5462.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/rftech.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/risco_agility.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/rojaflex.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/rosstech_dcu706.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/rubicson.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/rubicson_48659.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/rubicson_pool_48942.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/s3318p.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/schou_72543_rain.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/schraeder.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/scmplus.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/secplus_v1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/sharp_spc775.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/silvercrest.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/simplisafe.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/simplisafe_gen3.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/skylink_ha-434tl.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/smoke_gs558.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/solight_te44.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/somfy_iohc.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/somfy_rts.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/springfield.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/srsmith_pool_srs_2c_tx.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/steelmate.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/telldus_ft0385r.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tfa_14_1504_v2.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tfa_30_3196.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tfa_30_3221.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tfa_drop_30.3233.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tfa_marbella.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tfa_pool_thermometer.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tfa_twin_plus_30.3049.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/thermopro_tp11.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/thermopro_tp12.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/thermopro_tp28b.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/thermopro_tp82xb.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/thermopro_tx2.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/thermopro_tx2c.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/thermor.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_abarth124.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_ave.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_bmw.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_bmw_g3.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_citroen.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_eezrv.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_elantra2012.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_ford.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_hyundai_vdo.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_jansite.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_jansite_solar.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_kia.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_nissan.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_pmv107j.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_porsche.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_renault.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_renault_0435r.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_toyota.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_truck.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/tpms_tyreguard400.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ts_ft002.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ttx201.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/vaillant_vrt340f.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/vauno_en8822c.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/vevor_7in1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/visonic_powercode.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/watts_thermostat.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/waveman.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/wec2103.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/wg_pb12v1.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/ws2032.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/wssensor.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/wt0124.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/wt450.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/x10_rf.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/x10_sec.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/devices/yale_hsa.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/list.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/logger.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/output_log.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/pulse_analyzer.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/pulse_data.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/pulse_slicer.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/r_api.c.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433/r_util.c.o
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/pulse_analyzer.c: In function 'histogram_sum':
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/pulse_analyzer.c:47:45: warning: implicit declaration of function 'MAX' [-Wimplicit-function-declaration]
+             if (abs(bn - bm) < (tolerance * MAX(bn, bm))) {
+                                             ^~~
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/pulse_analyzer.c:51:42: warning: implicit declaration of function 'MIN' [-Wimplicit-function-declaration]
+                 hist->bins[bin].min    = MIN(data[n], hist->bins[bin].min);
+                                          ^~~
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/pulse_data.c: In function 'pulse_data_print_vcd_header':
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/pulse_data.c:80:19: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+         timescale = "1 us";
+                   ^
+/Users/tpitman/Projects/Holley/HolleyFirmware/TPMS/rtl_433_ESP/src/rtl_433/pulse_data.c:82:19: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+         timescale = "100 ns";
+                   ^
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/rtl_433_ESP.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/signalDecoder.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/libd6a/rtl_433_ESP/tools/aprintf.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLE2904.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEAddress.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEAdvertisedDevice.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEAdvertisementData.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEAdvertising.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEAttValue.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEBeacon.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLECharacteristic.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEClient.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEDescriptor.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEDevice.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEEddystoneTLM.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEExtAdvertising.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEHIDDevice.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEL2CAPChannel.cpp.o
+Archiving .pio/build/firebeetle2_cc1101/libd6a/librtl_433_ESP.a
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEL2CAPServer.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLERemoteCharacteristic.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLERemoteDescriptor.cpp.o
+Indexing .pio/build/firebeetle2_cc1101/libd6a/librtl_433_ESP.a
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLERemoteService.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLERemoteValueAttribute.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEScan.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEServer.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEService.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEUUID.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/NimBLEUtils.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/esp_port/esp-hci/src/esp_nimble_hci.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/esp_port/esp-hci/src/na_hci_driver.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/esp_port/esp-hci/src/na_hci_transport.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/esp_port/port/src/exp_nimble_mem.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/aes_decrypt.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/aes_encrypt.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/cbc_mode.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/ccm_mode.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/cmac_mode.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/ctr_mode.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/ctr_prng.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/ecc.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/ecc_dh.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/ecc_dsa.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/ecc_platform_specific.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/hmac.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/hmac_prng.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/sha256.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/ext/tinycrypt/src/utils.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_adv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_conn.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_conn_hci.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_crypto.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_ctrl.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_dtm.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_hci.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_hci_ev.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_hci_supp_cmd.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_hci_vs.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_iso.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_iso_big.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_isoal.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_pdu.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_rand.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_resolv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_rfmgmt.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_scan.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_scan_aux.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_sched.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_sync.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_trace.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_utils.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/controller/src/ble_ll_whitelist.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/drivers/nrf51/src/ble_hw.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/drivers/nrf51/src/ble_phy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/drivers/nrf5x/src/ble_hw.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/drivers/nrf5x/src/ble_phy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/drivers/nrf5x/src/ble_phy_trace.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/drivers/nrf5x/src/nrf52/phy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/drivers/nrf5x/src/nrf53/phy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/access.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/adv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/adv_ext.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/adv_legacy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/aes-ccm.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/app_keys.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/beacon.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/cdb.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/cfg.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/cfg_cli.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/cfg_srv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/crypto.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/friend.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/glue.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/health_cli.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/health_srv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/heartbeat.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/light_model.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/lpn.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/mesh.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/model_cli.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/model_srv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/msg.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/net.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/pb_adv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/pb_gatt.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/pb_gatt_srv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/prov.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/prov_device.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/provisioner.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/proxy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/proxy_msg.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/proxy_srv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/rpl.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/settings.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/shell.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/subnet.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/testing.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/mesh/src/transport.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/services/gap/src/ble_svc_gap.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/services/gatt/src/ble_svc_gatt.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_aes_ccm.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_att.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_att_clt.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_att_cmd.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_att_svr.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_dtm.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_ead.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_eatt.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_eddystone.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_gap.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_gattc.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_gattc_cache.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_gattc_cache_conn.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_gatts.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_gatts_lcl.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_adv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_atomic.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_cfg.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_conn.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_flow.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_hci.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_hci_cmd.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_hci_evt.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_hci_util.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_id.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_log.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_mbuf.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_misc.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_mqueue.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_periodic_sync.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_pvcy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_resolv.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_shutdown.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_startup.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_hs_stop.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_ibeacon.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_l2cap.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_l2cap_coc.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_l2cap_sig.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_l2cap_sig_cmd.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_sm.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_sm_alg.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_sm_cmd.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_sm_lgcy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_sm_sc.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_store.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_store_util.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/src/ble_uuid.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/store/config/src/ble_store_config.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/store/config/src/ble_store_config_conf.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/store/config/src/ble_store_nvs.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/store/ram/src/ble_store_ram.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/host/util/src/addr.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/transport/common/hci_h4/src/hci_h4.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/transport/common/hci_ipc/src/hci_ipc.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/transport/esp_ipc/src/hci_esp_ipc.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/transport/esp_ipc_legacy/src/hci_esp_ipc_legacy.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/transport/nrf5340/src/nrf5340_ble_hci.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/nimble/transport/src/transport.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/endian.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/hal_timer.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/mem.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/nimble_port.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/os_cputime.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/os_cputime_pwr2.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/os_mbuf.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/os_mempool.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/nimble/src/os_msys_init.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/npl/freertos/src/nimble_port_freertos.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib817/NimBLE-Arduino/nimble/porting/npl/freertos/src/npl_os_freertos.c.o
+Compiling .pio/build/firebeetle2_cc1101/lib7a5/Preferences/Preferences.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/Esp.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/FirmwareMSC.cpp.o
+Archiving .pio/build/firebeetle2_cc1101/lib817/libNimBLE-Arduino.a
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/FunctionalInterrupt.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/HWCDC.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/HardwareSerial.cpp.o
+Indexing .pio/build/firebeetle2_cc1101/lib817/libNimBLE-Arduino.a
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/IPAddress.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/IPv6Address.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/MD5Builder.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/Print.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/Stream.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/StreamString.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/Tone.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/USB.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/USBCDC.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/USBMSC.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/WMath.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/WString.cpp.o
+Archiving .pio/build/firebeetle2_cc1101/lib7a5/libPreferences.a
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/base64.cpp.o
+Indexing .pio/build/firebeetle2_cc1101/lib7a5/libPreferences.a
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/cbuf.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-adc.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-bt.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-cpu.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-dac.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-gpio.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-i2c-slave.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-i2c.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-ledc.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-matrix.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-misc.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-psram.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-rgb-led.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-rmt.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-sigmadelta.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-spi.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-time.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-timer.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-tinyusb.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-touch.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/esp32-hal-uart.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/firmware_msc_fat.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/libb64/cdecode.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/libb64/cencode.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/main.cpp.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/stdlib_noniso.c.o
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/wiring_pulse.c.o
+/Users/tpitman/.platformio/packages/framework-arduinoespressif32@3.20014.231204/cores/esp32/esp32-hal-uart.c: In function 'uartSetPins':
+/Users/tpitman/.platformio/packages/framework-arduinoespressif32@3.20014.231204/cores/esp32/esp32-hal-uart.c:153:9: warning: 'return' with no value, in function returning non-void
+         return;
+         ^~~~~~
+/Users/tpitman/.platformio/packages/framework-arduinoespressif32@3.20014.231204/cores/esp32/esp32-hal-uart.c:149:6: note: declared here
+ bool uartSetPins(uint8_t uart_num, int8_t rxPin, int8_t txPin, int8_t ctsPin, int8_t rtsPin)
+      ^~~~~~~~~~~
+Compiling .pio/build/firebeetle2_cc1101/FrameworkArduino/wiring_shift.c.o
+Archiving .pio/build/firebeetle2_cc1101/libFrameworkArduino.a
+Indexing .pio/build/firebeetle2_cc1101/libFrameworkArduino.a
+Linking .pio/build/firebeetle2_cc1101/firmware.elf
+Retrieving maximum program size .pio/build/firebeetle2_cc1101/firmware.elf
+Checking size .pio/build/firebeetle2_cc1101/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  13.6% (used 44720 bytes from 327680 bytes)
+Flash: [==        ]  18.1% (used 746885 bytes from 4128768 bytes)
+Building .pio/build/firebeetle2_cc1101/firmware.bin with action:
+  "$PYTHONEXE" "$OBJCOPY" --chip esp32 elf2image --flash_mode ${__get_board_flash_mode(__env__)} --flash_freq ${__get_board_f_flash(__env__)} --flash_size 4MB --elf-sha256-offset 0xb0 -o $TARGET $SOURCES
+Building .pio/build/firebeetle2_cc1101/firmware.bin
+esptool.py v4.5.1
+Creating esp32 image...
+Merged 26 ELF sections
+Successfully created esp32 image.
+========================= [SUCCESS] Took 33.38 seconds =========================
+
+Environment         Status    Duration
+------------------  --------  ------------
+firebeetle2_cc1101  SUCCESS   00:00:33.380
+========================= 1 succeeded in 00:00:33.380 =========================

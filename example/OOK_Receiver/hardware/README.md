@@ -41,6 +41,10 @@ At "Confirm Parts Placement" check every polarised part in JLC's 3D view. Part r
 Once an order is approved, run `python3 scripts/release.py "JLC order number"`. It re-checks the board with `verify.py` (and refuses if the scripts changed after the board was built), then copies the uploaded files, the KiCad board and schematic, and a `MANIFEST.txt` into `released/YYYY-MM-DD_HHMM/`. Commit that folder with your git tool; `--dry-run` shows what it would do. Later builds warn when the placement differs from the newest release.
 The RF traces assume the 0.2104 mm prepreg of that stackup (0.38 mm is about 47 ohm).
 
+## SYN480R datasheet (English copy)
+
+`scripts/run.sh pdftr` writes `datasheets/SYN480R_DataSheet_EN.pdf` from the Chinese datasheet in `TPMS/SYN480R/` (outside this repo, read only). It keeps the original pages, images, table fills and colours and replaces only the Chinese text, using the English text in `scripts/pdftr_text.py` (`pdftr.py`, needs PyMuPDF). `run.sh pdftr-dump` lists the Chinese lines and `run.sh pdftr-png` renders original and English pages to `scratch/pdftr/` for a visual check. The source "%" signs on page 6 are tiny images; they were read as "60%" humidity.
+
 ## Reviewing the board by image
 
     kicad-cli pcb export svg --layers "F.Cu,Edge.Cuts" --mode-single --exclude-drawing-sheet --page-size-mode 2 -o x.svg build/TPMS_Board.kicad_pcb
