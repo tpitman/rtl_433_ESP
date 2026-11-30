@@ -199,6 +199,15 @@ static void saveTxPower(int8_t dbm) {
   preferences.end();
 }
 
+// Logs the TX power the controller holds for advertising, scanning and connections (255 = read error); needs no connection.
+static void logTxPower() {
+  Serial.printf("BLE TX power (dBm): advertise=%d scan=%d connection=%d all=%d\n",
+                NimBLEDevice::getPower(NimBLETxPowerType::Advertise),
+                NimBLEDevice::getPower(NimBLETxPowerType::Scan),
+                NimBLEDevice::getPower(NimBLETxPowerType::Connection),
+                NimBLEDevice::getPower());
+}
+
 // Applies the saved BLE TX power, if any, clamped to this chip's range.
 static void restoreTxPower() {
   int8_t saved = 0;
@@ -577,7 +586,9 @@ void setup() {
                 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 
   NimBLEDevice::init(bleNameWithMac);
+  logTxPower(); // controller default, before restoring the saved level
   restoreTxPower();
+  logTxPower();
 
   pBLEServer = NimBLEDevice::createServer();
   pBLEServer->setCallbacks(&serverCallbacks);
